@@ -212,6 +212,16 @@ body.poff #panelTab{display:block}
 .chrow .btn{height:40px;flex:none;box-shadow:none}
 .chdrop{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(37,99,235,.28);border:2px dashed #93c5fd;border-radius:18px;font-size:15px;font-weight:800;color:#fff;pointer-events:none;backdrop-filter:blur(2px)}
 #chat.drag .chdrop{display:flex}
+/* v24: status langsung setelah kirim (bot menerima / membaca / gagal) */
+.chlive{flex:none;margin:0 10px 6px;padding:6px 10px;border-radius:10px;font-size:11.5px;line-height:1.35;display:flex;align-items:center;gap:7px;color:#a7f3d0;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.3)}
+.chlive[hidden]{display:none}
+.chlive .dt{width:7px;height:7px;flex:none;border-radius:50%;background:currentColor;animation:chpulse 1.2s ease-in-out infinite}
+.chlive .tx{flex:1;min-width:0}.chlive .el{flex:none;color:var(--mut);font-variant-numeric:tabular-nums}
+.chlive.snd{color:#bfdbfe;background:rgba(96,165,250,.08);border-color:rgba(96,165,250,.35)}
+.chlive.no{color:#fed7aa;background:rgba(251,146,60,.08);border-color:rgba(251,146,60,.4)}
+.chlive.err{color:#fecaca;background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.55)}.chlive.err .dt,.chlive.idle .dt{animation:none}
+.chlive.idle{color:var(--mut);background:rgba(255,255,255,.04);border-color:var(--line)}
+@keyframes chpulse{0%,100%{opacity:.35;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
 body.chaton .toast{left:404px}body.chaton .hint{display:none}
 @media (max-width:600px){#btnKey .lbl2,#btnPanel .lbl2{display:none}#panel{top:var(--hdr,62px)}body.chaton .toast{left:14px;bottom:auto;top:calc(var(--hdr,56px) + 4px)}#btnChat .lbl2{display:none}#chat{left:6px;right:6px;top:var(--hdr,56px);bottom:6px;width:auto;height:auto;border-radius:16px}.achip .nm{max-width:110px}}
 /* v17: kartu panel bisa diciutkan + Arsip */
@@ -294,6 +304,7 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
   <div class="chd"><b>✉️ Ke</b><select id="chTo" title="Pilih penerima (default Jon)"></select><span class="cw" id="chWake"></span><button class="x" id="chX" title="Tutup (Esc)">✕</button></div>
   <div class="chban" id="chBanner" hidden></div>
   <div class="chlist" id="chList"></div>
+  <div class="chlive" id="chLive" role="status" aria-live="polite" hidden></div>
   <div class="chfoot">
     <div class="chtask"><select id="chTask" title="Tautkan pesan ke tugas bot ini"></select></div>
     <div class="chatt" id="chAtt"></div>
@@ -389,23 +400,35 @@ $('btnKey').onclick=function(){if(getKey()){forgetKey();toast('🔑 Kunci dilupa
 $('kov').addEventListener('mousedown',function(e){if(e.target===$('kov'))$('kcancel').click()});
 function apiPostJson(body,ok,fail,retried){
  /* text/plain = "simple request" -> tanpa preflight CORS; Apps Script membalas lewat redirect googleusercontent */
+ /* v24: batas waktu 30 detik (lampiran besar: +10 detik per MB, maks 5 menit) supaya tidak pernah menggantung diam-diam */
  var send=function(key){
   var b={};Object.keys(body).forEach(function(k){b[k]=body[k]});b.key=key;
-  fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)}).then(function(r){
-   if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(t){
+  var payload=JSON.stringify(b),ms=Math.min(300000,POST_TIMEOUT_MS+(payload.length>1048576?Math.ceil(payload.length/1048576)*10000:0));
+  var ctl=window.AbortController?new AbortController():null,timedOut=false,finished=false;
+  var tm=setTimeout(function(){if(finished)return;timedOut=true;if(ctl)ctl.abort();else{finished=true;fail(postTimeoutErr(ms))}},ms);
+  var okF=function(m,j){if(finished)return;finished=true;clearTimeout(tm);ok(m,j)},failF=function(e){if(finished)return;finished=true;clearTimeout(tm);fail(e)};
+  fetch(API_URL,{method:'POST',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:payload,signal:ctl?ctl.signal:undefined}).then(function(r){
+   if(!r.ok)throw new Error('Server Apps Script membalas HTTP '+r.status+'. Coba lagi sebentar lagi.');return r.text()}).then(function(t){
+   if(finished)return;
    var j;try{j=JSON.parse(t)}catch(e){throw new Error('Balasan server bukan JSON')}
-   if(j.ok)return ok(j.msg,j);
+   if(j.ok)return okF(j.msg,j);
    if(/^KEY:/.test(j.error||'')){
+    finished=true;clearTimeout(tm);
     forgetKey();
     if(retried)return fail(new Error('Kunci rahasia salah. Kunci dihapus, coba lagi.'));
     return askKey('Kunci rahasia salah atau kadaluarsa. Kunci lama sudah dihapus — masukkan kunci yang benar.',function(v){
      if(!v)return fail(new Error('Kunci rahasia salah (dibatalkan).'));apiPostJson(body,ok,fail,true)},true);
    }
    if(/WEB_KEY belum/.test(j.error||''))throw new Error('Kunci belum dipasang di Apps Script. Buka Apps Script → Project Settings → Script Properties → tambah WEB_KEY, lalu deploy versi baru.');
-   throw new Error(j.error||'gagal')}).catch(function(e){var m=String(e&&e.message||e);if(/Failed to fetch|NetworkError|Load failed|abort/i.test(m))e=new Error('Tidak bisa terhubung ke server Apps Script. Cek internet lalu coba lagi.');fail(e)});
+   throw new Error(j.error||'gagal')}).catch(function(e){var m=String(e&&e.message||e);
+    if(timedOut)e=postTimeoutErr(ms);
+    else if(/Failed to fetch|NetworkError|Load failed|abort/i.test(m))e=new Error('Tidak bisa terhubung ke server Apps Script. Cek internet lalu coba lagi.');
+    failF(e)});
  };
  var k=getKey();if(k)send(k);else askKey('',function(v){if(v)send(v);else fail(new Error('Kunci rahasia dibutuhkan'))});
 }
+var POST_TIMEOUT_MS=30000;
+function postTimeoutErr(ms){var e=new Error('Server tidak menjawab dalam '+Math.round(ms/1000)+' detik. Pesan mungkin belum terkirim — cek riwayat chat sebentar lagi sebelum kirim ulang.');e.timeout=true;return e}
 var API={
  get:function(ok,fail){
   if(window.PREVIEW){setTimeout(function(){ok(JSON.parse(JSON.stringify(window.PREVIEW.state)))},60);return}
@@ -632,7 +655,8 @@ function optimistic(tid,fT,fA){
 }
 /* v16: setelah Approve/Revisi, cek Sheet lebih rapat beberapa menit supaya hasil kerja bot cepat terlihat */
 var burstUntil=0;
-function burst(){burstUntil=Date.now()+5*60e3;[1500,3500,7000].forEach(function(ms){setTimeout(poll,ms)})}
+function burst(win){burstUntil=Math.max(burstUntil,Date.now()+(win||5*60e3));[1500,3500,7000].forEach(function(ms){setTimeout(poll,ms)})}
+var CHAT_BURST_MS=20*60e3;/* v24: setelah kirim chat, cek Sheet tiap 5 detik selama 20 menit (juga saat tab di belakang) */
 var WAKE={};/* task_id -> {status,agent,via} dari balasan server v12 */
 function runAct(fn,args,okMsg,color){
  actBusy++;var my=++actSeq;
@@ -842,7 +866,7 @@ $('btnReset').onclick=function(){API.reset(function(){toast('↺ Demo di-reset',
 /* ================= v17: CHAT "PERINTAH" (Kris -> bot), lampiran file & link ================= */
 var CHAT_BOTS=['Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Anna','Cio'];
 var CMAX_FILES=5,CMAX_FILE=10*1024*1024,CMAX_TOTAL=20*1024*1024;
-var CH={to:'Jon',open:false,att:[],server:'',hist:{},histAt:{},sending:false};
+var CH={to:'Jon',open:false,att:[],server:'',hist:{},histAt:{},histBusy:{},sending:false};
 try{CH.to=localStorage.getItem('aio_chat_to')||'Jon'}catch(e){}
 if(CHAT_BOTS.indexOf(CH.to)<0)CH.to='Jon';
 var CLOCAL=[];try{CLOCAL=JSON.parse(localStorage.getItem('aio_chat_local')||'[]')||[]}catch(e){CLOCAL=[]}
@@ -865,8 +889,11 @@ function setServer(v){CH.server=v;var bn=$('chBanner');
  renderChatSend()}
 function checkServer(){if(CH.server==='v13'||CH.server==='checking')return;CH.server='checking';
  apiGetParams('api=ping',function(j){var n=parseInt(String(j&&j.version||'').replace(/\D/g,''),10)||0;setServer(n>=13||(j&&j.features&&j.features.indexOf('chat')>=0)?'v13':'old');if(CH.server==='v13')loadHist(CH.to)},function(){CH.server='';renderChatSend()})}
-function loadHist(bot,force){if(CH.server!=='v13')return;var now=Date.now();if(!force&&CH.histAt[bot]&&now-CH.histAt[bot]<8000)return;CH.histAt[bot]=now;
- apiGetParams('api=chat&bot='+encodeURIComponent(bot)+'&limit=150',function(j){if(j&&j.ok===false){if(isOldErr(j.error))setServer('old');return}if(j&&Array.isArray(j.messages)){CH.hist[bot]=j.messages;if(CH.open&&CH.to===bot)renderChatList()}},function(){})}
+function loadHist(bot,force){if(CH.server!=='v13')return;var now=Date.now();if(!force&&CH.histAt[bot]&&now-CH.histAt[bot]<8000)return;fetchHist(bot)}
+/* v24: satu request api=chat per bot pada satu waktu (tidak ada request dobel/tumpang tindih) */
+function fetchHist(bot,cb){if(CH.histBusy[bot]){if(cb)cb(false);return}CH.histBusy[bot]=1;CH.histAt[bot]=Date.now();CSTAT.chatReq++;
+ var fin=function(r){CH.histBusy[bot]=0;watchCheck(bot);if(cb)cb(r)};
+ apiGetParams('api=chat&bot='+encodeURIComponent(bot)+'&limit=150',function(j){if(j&&j.ok===false){if(isOldErr(j.error))setServer('old');return fin(false)}if(j&&Array.isArray(j.messages)){CH.hist[bot]=j.messages;if(CH.open&&CH.to===bot)renderChatList()}fin(true)},function(){fin(false)})}
 /* semua baris Kris<->bot: dari api=chat (v13) + state.obrolan (24 jam) */
 function chatRows(bot){var seen={},out=[];
  function add(x){if(!x||!x.dari)return;if(!((x.dari==='Kris'&&x.ke===bot)||(x.dari===bot&&x.ke==='Kris')))return;var k=x.chat_id?'c:'+x.chat_id+x.dari:[x.waktu,x.dari,x.ke,x.ringkas].join('|');if(seen[k])return;seen[k]=1;out.push(x)}
@@ -946,25 +973,74 @@ function sendChat(){
  CLOCAL=CLOCAL.filter(function(m){return m.status!=='fail'});
  var m={lid:'L'+Date.now()+Math.floor(Math.random()*1000),to:to,ke:to,dari:'Kris',text:text,task_id:task,links:links,files:att.map(function(f){return {name:f.name,size:f.size,mime:f.mime}}),waktu:nowStr(),ts:Date.now(),status:'sending',_local:1};
  CLOCAL.push(m);saveLocal();CH.sending=true;CH.stick=true;renderChatSend();renderChatList();
+ watchStart(to,m);
+ var done=function(msg,j){CH.sending=false;m.status='sent';m.chat_id=j&&j.chat_id||'';m.wake=j&&j.wake||null;
+  if(j&&Array.isArray(j.files))m.files=m.files.map(function(f,i){return j.files[i]?{name:j.files[i].name||f.name,size:f.size,mime:f.mime,url:j.files[i].url}:f});
+  saveLocal();att.forEach(function(f){if(f.thumb)try{URL.revokeObjectURL(f.thumb)}catch(e){}});
+  CH.att=[];$('chIn').value='';try{localStorage.removeItem('aio_chat_draft')}catch(e){}renderAtt();CH.stick=true;renderChatList();
+  if(m.chat_id)CECHO[m.chat_id]=Date.now();CECHO['to:'+to]=Date.now();
+  var sh=shortTxt(text||(att.length?att.length+' file':'link'),34);
+  talkQ.push({waktu:m.waktu,dari:'Kris',ke:to,task_id:task,ringkas:sh,_local:1});
+  talkQ.push({waktu:m.waktu,dari:to,ke:'Kris',task_id:task,ringkas:'📩 "'+sh+'"',_local:1});emit('talk');
+  var w=m.wake,st=statusOf(m,[],to);toast('✉️ '+esc(st[1].replace('✓ Terkirim','Terkirim ke '+to)),w&&w.status==='ok'?'#34d399':'#fb923c',w&&w.status==='ok'?5000:9000);
+  if(CH.server!=='v13'&&CH.server!=='old')setServer('v13');/* kirim chat berhasil = server pasti v13 */
+  burst(CHAT_BURST_MS);watchSent(to,m)};
+ var fail=function(e){CH.sending=false;var msg=String(e&&e.message||e);
+  if(isOldErr(msg)){watchStop(to,'');CLOCAL=CLOCAL.filter(function(x){return x!==m});saveLocal();setServer('old');renderChatList();toast('⚠ Server belum v13 — pesan belum terkirim, draf tetap di kotak.','#fb923c',9000);return}
+  m.status='fail';m.err=msg;saveLocal();renderChatSend();renderChatList();watchFail(to,msg);toast('⚠ Pesan ke '+esc(to)+' gagal: '+esc(msg)+' — draf tetap di kotak.','#f87171',10000)};
  Promise.all(att.map(function(f){return readB64(f.file).then(function(d){return {name:f.name,mime:f.mime,dataBase64:d}})})).then(function(files){
   var body={action:'chat',to:to,text:text,task_id:task,links:links,files:files};
-  var done=function(msg,j){CH.sending=false;m.status='sent';m.chat_id=j&&j.chat_id||'';m.wake=j&&j.wake||null;
-   if(j&&Array.isArray(j.files))m.files=m.files.map(function(f,i){return j.files[i]?{name:j.files[i].name||f.name,size:f.size,mime:f.mime,url:j.files[i].url}:f});
-   saveLocal();att.forEach(function(f){if(f.thumb)try{URL.revokeObjectURL(f.thumb)}catch(e){}});
-   CH.att=[];$('chIn').value='';try{localStorage.removeItem('aio_chat_draft')}catch(e){}renderAtt();CH.stick=true;renderChatList();
-   if(m.chat_id)CECHO[m.chat_id]=Date.now();CECHO['to:'+to]=Date.now();
-   var sh=shortTxt(text||(att.length?att.length+' file':'link'),34);
-   talkQ.push({waktu:m.waktu,dari:'Kris',ke:to,task_id:task,ringkas:sh,_local:1});
-   talkQ.push({waktu:m.waktu,dari:to,ke:'Kris',task_id:task,ringkas:'📩 "'+sh+'"',_local:1});emit('talk');
-   var w=m.wake,st=statusOf(m,[],to);toast('✉️ '+esc(st[1].replace('✓ Terkirim','Terkirim ke '+to)),w&&w.status==='ok'?'#34d399':'#fb923c',w&&w.status==='ok'?5000:9000);
-   burst();setTimeout(function(){loadHist(to,true)},1200)};
-  var fail=function(e){CH.sending=false;var msg=String(e&&e.message||e);
-   if(isOldErr(msg)){CLOCAL=CLOCAL.filter(function(x){return x!==m});saveLocal();setServer('old');renderChatList();toast('⚠ Server belum v13 — pesan belum terkirim, draf tetap di kotak.','#fb923c',9000);return}
-   m.status='fail';m.err=msg;saveLocal();renderChatSend();renderChatList();toast('⚠ Pesan ke '+esc(to)+' gagal: '+esc(msg)+' — draf tetap di kotak.','#f87171',10000)};
   if(window.PREVIEW&&window.PREVIEW.chat){setTimeout(function(){try{var r=window.PREVIEW.chat(body);if(r&&r.ok)done(r.msg,r);else fail(new Error(r&&r.error||'gagal'))}catch(e){fail(e)}},200);return}
   apiPostJson(body,done,fail);
- }).catch(function(e){CH.sending=false;m.status='fail';m.err=String(e&&e.message||e);saveLocal();renderChatSend();renderChatList()});
+ }).catch(function(e){fail(e)});
 }
+/* ===== v24: pantau balasan cepat setelah kirim =====
+   - api=chat (±1,3 KB) tiap 2,5 detik selama 3 menit, berhenti begitu balasan bot (chat_id sama / baris bot baru) muncul
+   - status langsung di atas kotak tulis: mengirim → bot menerima, sedang membaca → bot mulai kerja → hilang saat balasan masuk */
+var FAST_MS=2500,FAST_WIN=180000,CW={},CSTAT={chatReq:0,fastTicks:0};
+function rowKey(x){return x.chat_id?'c:'+x.chat_id+x.dari:[x.waktu,x.dari,x.ke,x.ringkas].join('|')}
+function botReplies(bot){return chatRows(bot).filter(function(x){return x.dari===bot&&x.ke==='Kris'})}
+function actKey(a){return [a.waktu,a.agent,a.aksi].join('|')}
+function watchStart(bot,m){watchStop(bot,'');var base={},abase={};botReplies(bot).forEach(function(x){base[rowKey(x)]=1});
+ ((state&&state.activity)||[]).forEach(function(a){abase[actKey(a)]=1});
+ CW[bot]={bot:bot,m:m,w:wstd(m.waktu),base:base,abase:abase,t0:Date.now(),phase:'sending',timer:null,clock:null,hide:null,msg:''};renderLive()}
+function watchSent(bot,m){var c=CW[bot];if(!c||c.m!==m)return;var k=m.wake;c.sentAt=Date.now();
+ c.phase=k&&k.status==='ok'?'read':'none';c.via=k&&k.status==='ok'&&k.via&&k.via!==bot?k.via:'';
+ if(watchCheck(bot))return;
+ c.timer=setInterval(function(){fastTick(bot)},FAST_MS);
+ c.clock=setInterval(function(){if(CH.open&&CH.to===bot)renderLive()},1000);
+ renderLive();setTimeout(function(){fastTick(bot)},1200)}
+function fastTick(bot){var c=CW[bot];if(!c||!c.timer)return;
+ if(Date.now()-c.sentAt>=FAST_WIN){clearInterval(c.timer);c.timer=null;clearInterval(c.clock);c.clock=null;c.phase='slow';renderLive();
+  c.hide=setTimeout(function(){if(CW[bot]===c){delete CW[bot];renderLive()}},20000);return}
+ CSTAT.fastTicks++;fetchHist(bot)}
+/** balasan baru dari bot untuk pesan ini? (chat_id sama, atau baris bot baru sejak pesan dikirim) */
+function watchCheck(bot){var c=CW[bot];if(!c||c.phase==='sending'||c.phase==='err')return false;var cid=c.m.chat_id;
+ var hit=botReplies(bot).some(function(x){if(c.base[rowKey(x)])return false;if(cid&&x.chat_id)return x.chat_id===cid;return wstd(x.waktu)>=c.w});
+ if(hit){watchStop(bot,'reply');if(!actBusy)poll();return true}
+ if(c.phase==='read'||c.phase==='none'){var ag=c.via||bot;
+  /* Activity: webhook OK untuk chat_id ini -> pasti diterima; baris Activity bot sendiri -> sudah mulai kerja */
+  ((state&&state.activity)||[]).forEach(function(a){if(c.abase[actKey(a)])return;var t=String(a.aksi||'');
+   if(cid&&t.indexOf(cid)>=0&&/OK\s*\d*/.test(t)&&c.phase==='none'){c.phase='read'}
+   if(a.agent===ag&&wstd(a.waktu)>=c.w)c.phase='work'});
+  renderLive()}
+ return false}
+function watchStop(bot,why){var c=CW[bot];if(!c)return;clearInterval(c.timer);clearInterval(c.clock);clearTimeout(c.hide);delete CW[bot];renderLive()}
+function watchFail(bot,msg){var c=CW[bot];if(!c)return;clearInterval(c.timer);clearInterval(c.clock);clearTimeout(c.hide);c.timer=c.clock=null;c.phase='err';c.msg=msg;renderLive();
+ c.hide=setTimeout(function(){if(CW[bot]===c){delete CW[bot];renderLive()}},30000)}
+function fmtEl(ms){var s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function renderLive(){var el=$('chLive');if(!el)return;var c=CW[CH.to];
+ if(!c){if(!el.hidden){el.hidden=true;el.innerHTML='';el.className='chlive'}return}
+ var b=esc(c.bot),cls='',tx='',el2='';
+ if(c.phase==='sending'){cls='snd';tx='Mengirim pesan ke <b>'+b+'</b>…'}
+ else if(c.phase==='read'){tx=c.via?'<b>'+esc(c.via)+'</b> sudah menerima pesan untuk <b>'+b+'</b>, sedang meneruskan…':'<b>'+b+'</b> sudah menerima pesan, sedang membaca…';el2=fmtEl(Date.now()-c.sentAt)}
+ else if(c.phase==='work'){tx='<b>'+b+'</b> sedang mengerjakan, balasan segera masuk…';el2=fmtEl(Date.now()-c.sentAt)}
+ else if(c.phase==='none'){cls='no';tx='Pesan tercatat, tapi <b>'+b+'</b> belum tersambung otomatis — buka chat '+b+' di Grok. Balasan tetap dipantau…';el2=fmtEl(Date.now()-c.sentAt)}
+ else if(c.phase==='slow'){cls='idle';tx='Belum ada balasan dari <b>'+b+'</b> dalam 3 menit — mungkin masih bekerja. Balasan akan muncul otomatis.'}
+ else if(c.phase==='err'){cls='err';tx='⚠ Gagal mengirim ke <b>'+b+'</b>: '+esc(c.msg)+' Draf tetap di kotak.'}
+ var html='<span class="dt"></span><span class="tx">'+tx+'</span>'+(el2?'<span class="el">'+el2+'</span>':'');
+ el.className='chlive'+(cls?' '+cls:'');if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false}
+window.__AIO_CHAT={watches:function(){var o={};Object.keys(CW).forEach(function(k){o[k]={phase:CW[k].phase,fast:!!CW[k].timer}});return o},stats:CSTAT,burstUntil:function(){return burstUntil},FAST_MS:FAST_MS,FAST_WIN:FAST_WIN};
 function openChat(on){CH.open=on!==false;document.body.classList.toggle('chaton',CH.open);$('chat').classList.toggle('on',CH.open);$('btnChat').classList.toggle('on',CH.open);$('btnChat').setAttribute('aria-expanded',CH.open?'true':'false');
  try{localStorage.setItem('aio_chat_open',CH.open?'1':'0')}catch(e){}
  if(CH.open){renderChatHead();renderAtt();CH.stick=true;renderChatList();checkServer();loadHist(CH.to);markReplies();
@@ -974,11 +1050,11 @@ var CSEEN='';try{CSEEN=localStorage.getItem('aio_chat_seen')||''}catch(e){}
 function replyRows(){return talks().filter(function(x){return x.ke==='Kris'&&x.dari&&x.dari!=='Kris'})}
 function markReplies(){var L=replyRows();var mx=L.reduce(function(s,x){var w=wstd(x.waktu);return w>s?w:s},CSEEN);CSEEN=mx;try{localStorage.setItem('aio_chat_seen',mx)}catch(e){}updBadge()}
 function updBadge(){var n=CH.open?0:replyRows().filter(function(x){return wstd(x.waktu)>CSEEN}).length,b=$('btnChat').querySelector('.bdg');b.textContent=n>9?'9+':n;b.style.display=n?'block':'none'}
-function chatOnState(){if(CH.open){renderChatHead();renderChatList();loadHist(CH.to);markReplies()}else updBadge();
+function chatOnState(){Object.keys(CW).forEach(watchCheck);if(CH.open){renderChatHead();renderChatList();loadHist(CH.to);markReplies()}else updBadge();
  var n=(state.tasks||[]).filter(function(t){return t.status==='Menunggu approve'}).length,pb=$('panelTab').querySelector('b');pb.textContent=n;pb.style.display=n?'':'none'}
 $('btnChat').onclick=function(){openChat(!CH.open)};
 $('chX').onclick=function(){openChat(false)};
-$('chTo').onchange=function(){CH.to=this.value;try{localStorage.setItem('aio_chat_to',CH.to)}catch(e){}$('chTask').value='';renderChatHead();CH.stick=true;renderChatList();loadHist(CH.to)};
+$('chTo').onchange=function(){CH.to=this.value;try{localStorage.setItem('aio_chat_to',CH.to)}catch(e){}$('chTask').value='';renderChatHead();CH.stick=true;renderChatList();renderLive();loadHist(CH.to)};
 $('chClip').onclick=function(){$('chFile').click()};
 $('chFile').onchange=function(){addFiles(this.files);this.value=''};
 $('chSend').onclick=sendChat;
