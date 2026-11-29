@@ -138,7 +138,7 @@ a.linkbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border
 .tgl[aria-pressed="true"] .sw{background:#22c55e}
 .tgl[aria-pressed="true"] .sw::after{left:13px;background:#fff}
 body.nolbl .rsign{display:none!important}
-.mchat{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));animation:popin .3s cubic-bezier(.2,1.6,.4,1)}.mchat svg{display:block;width:22px;height:19px}
+.mchat{display:none!important;position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3));animation:popin .3s cubic-bezier(.2,1.6,.4,1)}.mchat svg{display:block;width:22px;height:19px}
 .say{position:absolute;left:0;top:0;max-width:210px;will-change:transform;pointer-events:auto;cursor:pointer;transition:opacity .25s}
 .say span{display:block;position:relative;padding:4px 9px 5px;border-radius:11px;background:#fff;color:#1d2230;font-size:11px;font-weight:600;line-height:1.3;box-shadow:0 3px 10px rgba(0,0,0,.28),0 0 0 1.5px #60a5fa;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;animation:popin .35s cubic-bezier(.2,1.6,.4,1);transform-origin:50% 100%}
 .say span b{color:#2563eb;font-weight:800}
@@ -271,7 +271,6 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
   <div class="chip"><b id="clock">--:--:--</b> WIB</div>
   <div class="chip hide-s"><span class="dot" id="syncDot"></span>Sinkron <b id="lastSync">—</b></div>
   <button class="btn tgl" id="btnLabels" aria-pressed="true" title="Tampilkan/sembunyikan nama ruangan"><span class="sw"></span><span class="lbl">Nama ruangan</span><span class="ico" aria-hidden="true">🏷️</span></button>
-  <button class="btn tgl" id="btnTalk" aria-pressed="true" title="Obrolan santai antar bot di Cafe/Taman (tanpa token)"><span class="sw"></span><span class="lbl">💬 Obrolan santai</span><span class="ico" aria-hidden="true">💬</span></button>
   <button class="btn" id="btnKey" title="Kunci rahasia untuk Approve/Revisi: klik untuk lupakan kunci di perangkat ini">🔑<span class="lbl2"> Kunci</span></button>
   <button class="btn" id="btnChat" title="Kirim perintah / file ke bot (default Jon)" aria-expanded="false">✉️<span class="lbl2"> Perintah</span><span class="bdg"></span></button>
   <button class="btn" id="btnPanel" title="Buka/tutup panel tugas">☰<span class="lbl2"> Panel</span></button>
@@ -280,9 +279,7 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
 (function(){var b=document.getElementById('btnLabels'),on=true;try{on=localStorage.getItem('aio_roomlabels')!=='0'}catch(e){}
  function apply(){document.body.classList.toggle('nolbl',!on);b.setAttribute('aria-pressed',on?'true':'false')}
  b.addEventListener('click',function(){on=!on;try{localStorage.setItem('aio_roomlabels',on?'1':'0')}catch(e){}apply()});apply()})();
-(function(){var b=document.getElementById('btnTalk'),on=true;try{on=localStorage.getItem('aio_smalltalk')!=='0'}catch(e){}
- function apply(){document.body.classList.toggle('notalk',!on);b.setAttribute('aria-pressed',on?'true':'false')}
- b.addEventListener('click',function(){on=!on;try{localStorage.setItem('aio_smalltalk',on?'1':'0')}catch(e){}apply()});apply()})();
+
 </script>
 <aside id="panel">
   <div class="pbar"><span>Panel</span><button type="button" id="btnBell" data-st="off" title="Notifikasi" aria-label="Pengaturan notifikasi">🔔</button><button id="panelMin" title="Minimize panel" aria-label="Minimize panel">⟩</button></div>
@@ -2005,8 +2002,42 @@ function buildChibi(id,m){
  var hs=m.hs||'short',acc=m.acc||'',hatOn=acc==='hardhat';
  /* v25: rambut di bawah helm tidak boleh tembus kubah. Tanpa helm, gaya lama tetap identik. */
  function curl(x,y,z,r,sx,sy,sz){var b=sh(new T.Mesh(geo('hb'+r,function(){return new T.SphereGeometry(r,20,14)}),hairM));b.position.set(x,y,z);b.scale.set(sx||1,sy||1,sz||1);head.add(b);return b}
+ /* v26: rambut cewe nyambung dari mahkota sampai ujung, tanpa bolong di pelipis/sisi/belakang */
+ function femCrown(){
+  var c=sh(new T.Mesh(geo('femCrown',function(){return new T.SphereGeometry(0.405,36,28,0,Math.PI*2,0,1.66)}),hairM));
+  c.position.set(0,0.03,-0.035);c.scale.set(1.18,1.06,1.12);c.rotation.x=-0.10;head.add(c);
+  var h=sh(new T.Mesh(geo('femHood',function(){return new T.SphereGeometry(0.418,48,32,2.52,4.36,0.40,1.80)}),hairM));
+  h.position.set(0,0.0,-0.02);h.scale.set(1.16,1.05,1.10);head.add(h);
+  var hb=sh(new T.Mesh(geo('femHoodBack',function(){return new T.SphereGeometry(0.38,36,28)}),hairM));
+  hb.position.set(0,-0.04,-0.22);hb.scale.set(1.16,1.08,1.12);head.add(hb);
+  [-1,1].forEach(function(s){
+   blob(0.31*s,0.08,0.06,0.11,1.2,1.15,1.0);
+   blob(0.32*s,0.04,-0.10,0.11,1.15,1.1,1.05);
+  });
+  blob(0,0.02,-0.28,0.16,1.3,1.0,1.0);
+ }
+ function femBangs(){
+  blob(0,0.22,0.22,0.16,1.8,0.58,0.9,0.5);
+  blob(0.16,0.18,0.205,0.105,1.2,0.58,0.88,0.4);
+  blob(-0.16,0.18,0.205,0.105,1.2,0.58,0.88,0.4);
+ }
+ function hatRim(){
+  /* cincin menempel ke sisi bawah brim (y atas ~0.056, di dalam ketebalan brim, luar xz < kubah) */
+  var ring=sh(new T.Mesh(geo('hatRim26c',function(){return new T.TorusGeometry(0.368,0.046,14,40)}),hairM));
+  ring.rotation.x=Math.PI/2;ring.position.set(0,0.010,-0.008);head.add(ring);
+  var ring2=sh(new T.Mesh(geo('hatRim26c2',function(){return new T.TorusGeometry(0.358,0.050,12,40)}),hairM));
+  ring2.rotation.x=Math.PI/2;ring2.position.set(0,-0.014,-0.02);head.add(ring2);
+  blob(0,-0.10,-0.28,0.15,1.45,1.05,1.05);
+  blob(0,-0.12,-0.22,0.15,1.75,1.05,1.15);
+  [-1,1].forEach(function(s){
+   blob(0.35*s,-0.06,0.04,0.09,1.1,0.9,1.1);
+   blob(0.36*s,-0.05,-0.04,0.10,1.1,0.85,1.1);
+   blob(0.32*s,-0.06,-0.18,0.11,1.15,0.9,1.1);
+   blob(0.24*s,-0.12,-0.16,0.12,1.15,1.1,1.15);
+   blob(0.18*s,-0.08,-0.26,0.13,1.2,1.0,1.15);
+  });
+ }
  if(hatOn){
-  /* --- rambut di bawah brim helm (y <= ~0.02), tidak ada cap/spike di kubah --- */
   if(hs==='kribo'){
    [-1,1].forEach(function(s){
     curl(0.34*s,-0.01,0.14,0.065);curl(0.37*s,0.01,0.07,0.055);curl(0.35*s,-0.07,0.11,0.05);
@@ -2030,44 +2061,64 @@ function buildChibi(id,m){
    [-1,1].forEach(function(s){curl(0.33*s,-0.02,0.08,0.07,0.9,0.7,1)});
    curl(0,0.02,-0.30,0.09,1.15,0.55,0.8);
   }else if(hs==='bob'){
-   curl(0,-0.04,-0.20,0.30,1.2,0.9,0.9);
+   hatRim();
+   var bkB=sh(new T.Mesh(geo('bobHatBk',function(){return new T.SphereGeometry(0.26,24,16)}),hairM));bkB.position.set(0,-0.22,-0.20);bkB.scale.set(1.28,1.05,1.0);head.add(bkB);
    [-1,1].forEach(function(s){
-    var bob=sh(new T.Mesh(geo('bobSide',function(){return new T.CapsuleGeometry(0.12,0.16,6,14)}),hairM));
-    bob.position.set(0.32*s,-0.12,0.05);bob.scale.set(1.05,1.15,1.05);bob.rotation.set(0.15,0,s*0.12);head.add(bob);
-    curl(0.26*s,-0.24,0.10,0.11,1.05,1.05,1.0);
+    var bob=sh(new T.Mesh(geo('bobHatSide',function(){return new T.CapsuleGeometry(0.125,0.16,8,16)}),hairM));
+    bob.position.set(0.32*s,-0.17,0.04);bob.scale.set(1.08,1.15,1.08);bob.rotation.set(0.12,0,s*0.10);head.add(bob);
+    blob(0.26*s,-0.26,0.10,0.11,1.08,1.1,1.05);
    });
   }else if(hs==='sepundak'){
-   var bkS=sh(new T.Mesh(geo('sepBk',function(){return new T.CapsuleGeometry(0.22,0.36,6,16)}),hairM));bkS.position.set(0,-0.22,-0.18);bkS.scale.set(1.28,1.0,0.7);head.add(bkS);
+   hatRim();
+   var bkS=sh(new T.Mesh(geo('sepHatBk',function(){return new T.CapsuleGeometry(0.22,0.36,8,16)}),hairM));bkS.position.set(0,-0.36,-0.18);bkS.scale.set(1.38,1.0,0.88);head.add(bkS);
    [-1,1].forEach(function(s){
-    var lock=sh(new T.Mesh(geo('sepSide',function(){return new T.CapsuleGeometry(0.12,0.42,6,16)}),hairM));
-    lock.position.set(0.31*s,-0.26,0.03);lock.scale.set(1.05,1,0.95);lock.rotation.set(0.08,0,s*0.08);head.add(lock);
-    curl(0.30*s,-0.08,0.08,0.11,0.95,0.9,1);
+    var lock=sh(new T.Mesh(geo('sepHatSide',function(){return new T.CapsuleGeometry(0.125,0.40,8,16)}),hairM));
+    lock.position.set(0.31*s,-0.28,0.03);lock.scale.set(1.1,1,0.98);lock.rotation.set(0.06,0,s*0.08);head.add(lock);
    });
   }else if(hs==='long'){
-   var bkL=sh(new T.Mesh(geo('lhHat',function(){return new T.CapsuleGeometry(0.28,0.58,6,16)}),hairM));bkL.position.set(0,-0.40,-0.17);bkL.scale.set(1.18,1,0.55);head.add(bkL);
-   [-1,1].forEach(function(s){curl(0.33*s,-0.12,0.03,0.12,0.9,1.6,1);curl(0.31*s,-0.38,0.02,0.115,0.88,2.2,1);curl(0.27*s,-0.62,0.00,0.10,0.9,1.5,0.95)});
+   hatRim();
+   var bkL=sh(new T.Mesh(geo('lhHatBk',function(){return new T.CapsuleGeometry(0.22,0.58,8,16)}),hairM));bkL.position.set(0,-0.52,-0.17);bkL.scale.set(1.28,1,0.70);head.add(bkL);
+   [-1,1].forEach(function(s){
+    var lock=sh(new T.Mesh(geo('lhHatSide',function(){return new T.CapsuleGeometry(0.125,0.62,8,16)}),hairM));
+    lock.position.set(0.30*s,-0.46,0.02);lock.scale.set(1.08,1,0.98);head.add(lock);
+   });
   }
  }else{
   /* --- gaya rambut tanpa helm: short/neat/spiky/bob/bun IDENTIK v24; long sedikit lebih panjang; +kribo +sepundak --- */
   if(hs==='short'){cap(1.32,-0.5);blob(0,0.25,0.2,0.17,1.55,0.5,0.85,0.55)}
   else if(hs==='neat'){cap(1.3,-0.48);blob(0.07,0.27,0.19,0.17,1.6,0.48,0.85,0.55,-0.18)}
   else if(hs==='spiky'){cap(1.25,-0.42);for(var k=0;k<6;k++){var a=k/6*Math.PI*2,sk=sh(new T.Mesh(geo('spk',function(){return new T.ConeGeometry(0.075,0.2,8)}),hairM));sk.position.set(Math.sin(a)*0.2,0.33,Math.cos(a)*0.2-0.04);sk.rotation.set(Math.cos(a)*0.6,0,-Math.sin(a)*0.6);head.add(sk)}blob(0,0.25,0.2,0.16,1.5,0.5,0.8,0.55)}
-  else if(hs==='bob'){cap(1.32,-0.38);blob(0,-0.02,-0.12,0.36,1.12,1.0,0.9);[-1,1].forEach(function(s){blob(0.31*s,-0.1,0.04,0.13,0.9,1.9,1.1)});blob(0,0.25,0.2,0.17,1.6,0.5,0.85,0.55)}
-  else if(hs==='long'){cap(1.34,-0.42);var bk=sh(new T.Mesh(geo('lh',function(){return new T.CapsuleGeometry(0.3,0.42,6,16)}),hairM));bk.position.set(0,-0.3,-0.16);bk.scale.set(1.12,1,0.55);head.add(bk);[-1,1].forEach(function(s){blob(0.32*s,-0.2,0.02,0.12,0.85,2.4,1)});blob(0.05,0.25,0.2,0.17,1.6,0.5,0.85,0.55,-0.15);
-   /* v25: perpanjang lewat bahu supaya beda jelas dari sepundak */
-   var bk2=sh(new T.Mesh(geo('lhLong',function(){return new T.CapsuleGeometry(0.24,0.44,6,16)}),hairM));bk2.position.set(0,-0.62,-0.14);bk2.scale.set(1.12,1,0.58);head.add(bk2);
-   [-1,1].forEach(function(s){var lock=sh(new T.Mesh(geo('lhSide2',function(){return new T.CapsuleGeometry(0.11,0.46,6,16)}),hairM));lock.position.set(0.29*s,-0.52,0.01);lock.scale.set(0.95,1,0.95);head.add(lock)})}
+  else if(hs==='bob'){
+   femCrown();femBangs();
+   var bkB=sh(new T.Mesh(geo('bobFreeBk',function(){return new T.SphereGeometry(0.30,24,16)}),hairM));bkB.position.set(0,-0.06,-0.18);bkB.scale.set(1.22,1.0,0.95);head.add(bkB);
+   [-1,1].forEach(function(s){
+    var bob=sh(new T.Mesh(geo('bobFreeSide',function(){return new T.CapsuleGeometry(0.125,0.22,8,16)}),hairM));
+    bob.position.set(0.31*s,-0.10,0.04);bob.scale.set(1.1,1.2,1.08);bob.rotation.set(0.12,0,s*0.10);head.add(bob);
+    blob(0.26*s,-0.24,0.10,0.11,1.1,1.1,1.05);
+   });
+  }
+  else if(hs==='long'){
+   femCrown();femBangs();
+   var bk=sh(new T.Mesh(geo('lhFreeBk',function(){return new T.CapsuleGeometry(0.24,0.50,8,16)}),hairM));bk.position.set(0,-0.22,-0.18);bk.scale.set(1.28,1,0.7);head.add(bk);
+   var bk2=sh(new T.Mesh(geo('lhFreeBk2',function(){return new T.CapsuleGeometry(0.22,0.48,8,16)}),hairM));bk2.position.set(0,-0.58,-0.15);bk2.scale.set(1.18,1,0.62);head.add(bk2);
+   [-1,1].forEach(function(s){
+    var lock=sh(new T.Mesh(geo('lhFreeSide',function(){return new T.CapsuleGeometry(0.125,0.72,8,16)}),hairM));
+    lock.position.set(0.30*s,-0.28,0.02);lock.scale.set(1.1,1,1.0);lock.rotation.set(0.04,0,s*0.06);head.add(lock);
+    blob(0.31*s,-0.08,0.04,0.12,1.08,1.2,1.05);
+   });
+  }
   else if(hs==='bun'){cap(1.3,-0.42);blob(0,0.32,-0.22,0.15,1,1,1);blob(0,0.25,0.2,0.16,1.5,0.45,0.8,0.55)}
   else if(hs==='kribo'){
    cap(1.22,-0.38);
    [[0,0.36,0.02,0.125],[0.13,0.34,0.10,0.11],[-0.13,0.34,0.10,0.11],[0.18,0.30,-0.04,0.105],[-0.18,0.30,-0.04,0.105],[0,0.33,-0.14,0.12],[0.10,0.28,0.20,0.09],[-0.10,0.26,0.21,0.09],[0,0.18,0.26,0.08],[0.30,0.12,0.08,0.10],[-0.30,0.12,0.08,0.10],[0.29,0.18,-0.10,0.10],[-0.29,0.18,-0.10,0.10],[0.22,0.08,-0.24,0.10],[-0.22,0.08,-0.24,0.10],[0,0.10,-0.30,0.11],[0.14,-0.02,-0.26,0.09],[-0.14,-0.02,-0.26,0.09],[0.26,0.00,0.16,0.08],[-0.26,0.00,0.16,0.08]].forEach(function(p){curl(p[0],p[1],p[2],p[3])});
   }else if(hs==='sepundak'){
-   cap(1.32,-0.40);var bkS=sh(new T.Mesh(geo('sepBk',function(){return new T.CapsuleGeometry(0.22,0.36,6,16)}),hairM));bkS.position.set(0,-0.20,-0.18);bkS.scale.set(1.28,1.0,0.7);head.add(bkS);
+   femCrown();femBangs();
+   var bkS=sh(new T.Mesh(geo('sepFreeBk',function(){return new T.CapsuleGeometry(0.22,0.40,8,16)}),hairM));bkS.position.set(0,-0.16,-0.18);bkS.scale.set(1.32,1.0,0.72);head.add(bkS);
    [-1,1].forEach(function(s){
-    var lock=sh(new T.Mesh(geo('sepSide',function(){return new T.CapsuleGeometry(0.12,0.42,6,16)}),hairM));
-    lock.position.set(0.31*s,-0.24,0.03);lock.scale.set(1.05,1,0.95);lock.rotation.set(0.08,0,s*0.08);head.add(lock);
+    var lock=sh(new T.Mesh(geo('sepFreeSide',function(){return new T.CapsuleGeometry(0.125,0.46,8,16)}),hairM));
+    lock.position.set(0.31*s,-0.18,0.03);lock.scale.set(1.1,1,0.98);lock.rotation.set(0.06,0,s*0.08);head.add(lock);
+    blob(0.32*s,-0.06,0.04,0.12,1.08,1.15,1.05);
    });
-   blob(0,0.25,0.20,0.17,1.55,0.48,0.85,0.55);
   }
  }
  var gold=mat('#ffcf3f',{r:0.3,m:0.65});
@@ -2445,13 +2496,13 @@ var hideL=document.body.classList.contains('nolbl');
   var sv=sayVisible(a)&&!a.away,sy=a.say;if(sv!==!!a._sshow){a._sshow=sv;sy.style.display=sv?'':'none'}
   if(sv){if(a._h.ok){var sw2=sy.offsetWidth||60,sh=sy.offsetHeight||22,yy=a._h.y-(dv?dh+6:0)-sh-3;sy.style.visibility='';sy.classList.toggle('out',a.sayUntil-TT<0.6);sy.style.transform='translate('+Math.max(4,Math.min(W_-sw2-4,a._h.x-sw2/2)).toFixed(1)+'px,'+yy.toFixed(1)+'px)';sy.style.zIndex=String(Math.round(a._f.y)+(a.sayAmb?0:2000))}else sy.style.visibility='hidden'}
   /* v20: ikon ngobrol saat dua agent berhenti berpapasan */
-  var mv=!a.away&&a.pauseUntil>TT&&a.path.length>0&&!!a.meetW&&a._h.ok,mc=a.mc;if(mv!==!!a._mshow){a._mshow=mv;mc.style.display=mv?'':'none'}
+  var mv=false,mc=a.mc;if(mv!==!!a._mshow){a._mshow=mv;mc.style.display='none'} /* v26: ikon obrolan santai saat berpapasan dimatikan; jeda & hadap tetap di meetTick */
   if(mv){var my=a._h.y-(sv?(sy.offsetHeight||22)+6:0)-22;mc.style.transform='translate('+(a._h.x-11).toFixed(1)+'px,'+my.toFixed(1)+'px)';mc.style.zIndex=String(Math.round(a._f.y)+1)}});
  /* v16: papan nama ruangan yang tertimpa nama agent -> dipudarkan supaya teks tidak saling tumpuk */
  sr.forEach(function(q){if(q.length<5)return;var hit=placed.some(function(t){return q[0]<t[0]+t[2]&&q[0]+q[2]>t[0]&&q[1]<t[1]+t[3]&&q[1]+q[3]>t[1]});signs[q[4]].style.opacity=hit?0.14:1})}
 
 /* ---------- omongan: percakapan asli (tab Obrolan) + obrolan santai (template, tanpa token) ---------- */
-function talkOn(){return !document.body.classList.contains('notalk')}
+function talkOn(){return false} /* v26: obrolan santai dimatikan; bubble asli dari tab Obrolan tetap via say(...,false) */
 function sayVisible(a){if(!(a.sayUntil>TT))return false;if(a.sayAmb&&(!talkOn()||!isChill(a)||a.path.length))return false;return true}
 function cut(s,n){s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1)+'…':s}
 function say(a,text,amb,row,dur){a.sayText=text;a.sayAmb=!!amb;a.sayRow=row||null;a.sayUntil=TT+(dur||12);a._sshow=false;a.say.style.display='none';
