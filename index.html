@@ -331,18 +331,18 @@ var API_URL_DEFAULT="https://script.google.com/macros/s/AKfycbzOKVqfYcW3mhljkrGy
 var AIO=(function(){
 var ROOMNAMES={ENGINEER:"Ruang Engineer",ADMIN:"Ruang Admin",BOSS:"Ruang Boss · Jon",INVESTMENT:"Ruang Investment",LIBRARY:"Library · Arsip",PRINT:"Ruang Print",REVIEW:"Review / Approval",LOBBY:"Lobby",IT:"Ruang IT · Iteng",MEETING:"Meeting Room",CAFE:"Cafe",MUSHOLA:"Rooftop · Taman",ROOFTOP:"Rooftop · Taman"};
 var META={
- Jon:{c:"#6d4aff",hair:"#22222b",sk:"#efc2a0",hs:"neat",acc:"crown",sc:1.06,room:"BOSS",divisi:"Boss",peran:"Boss. Terima tugas dari Kris, bagi ke bot yang tepat, cek hasil, kirim file yang di-approve ke Arsip."},
- Prop:{c:"#2f6fdf",hair:"#5a3a22",sk:"#f3c7a3",hs:"short",acc:"hardhat",room:"ADMIN",peran:"Proposal penawaran Arsco (Google Docs). Alur A: dibantu Itung, Flow, Tridi, Pensi."},
- Itung:{c:"#4338ca",hair:"#2a2016",sk:"#e9b68e",hs:"neat",acc:"hardhat",room:"ENGINEER",divisi:"Arsco",nama:"Itung · Design WWTP/WTP",peran:"Design WWTP/STP/WTP: menghitung desain instalasi pengolahan air (kapasitas, dimensi unit, kebutuhan alat) untuk proposal."},
- Flow:{c:"#0e9f9a",hair:"#1d1d1d",sk:"#e8b896",hs:"short",acc:"headphones",room:"ENGINEER",peran:"Diagram alur / proses (misal flow STP) untuk proposal."},
- Tridi:{c:"#e0731f",hair:"#7a4a1f",sk:"#d9a47a",hs:"spiky",acc:"vr",room:"ENGINEER",peran:"Model & visual 3D untuk proposal atau presentasi."},
- Pensi:{c:"#d6457f",hair:"#6b2f2f",sk:"#f0c4a0",hs:"bob",acc:"beret",room:"ENGINEER",peran:"Deck presentasi (slides) dari proposal."},
- Surja:{c:"#7b8f1f",hair:"#3a2a1a",sk:"#c98a5c",hs:"short",acc:"cap",room:"ADMIN",peran:"Surat Jalan PDF. Alur C: Surja lalu Invo."},
- Puro:{c:"#c0504d",hair:"#2f2f2f",sk:"#e8b48a",hs:"short",acc:"glasses",room:"ADMIN",peran:"Purchase Order PDF. Alur B."},
- Invo:{c:"#3a8f4f",hair:"#8a5a2b",sk:"#dca070",hs:"short",acc:"visor",room:"ADMIN",peran:"Invoice / tagihan PDF dari data PO & Surat Jalan."},
+ Jon:{c:"#1c1f26",hair:"#1b1b1f",sk:"#efc2a0",hs:"neat",acc:"suit",sc:1.06,room:"BOSS",divisi:"Boss",peran:"Boss. Terima tugas dari Kris, bagi ke bot yang tepat, cek hasil, kirim file yang di-approve ke Arsip."},
+ Prop:{c:"#7c3aed",hair:"#3d2817",sk:"#f3c7a3",hs:"spiky",acc:"",room:"ADMIN",peran:"Proposal penawaran Arsco (Google Docs). Alur A: dibantu Itung, Flow, Tridi, Pensi."},
+ Itung:{c:"#2563eb",hair:"#3d2817",sk:"#e9b68e",hs:"kribo",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",divisi:"Arsco",nama:"Itung · Design WWTP/WTP",peran:"Design WWTP/STP/WTP: menghitung desain instalasi pengolahan air (kapasitas, dimensi unit, kebutuhan alat) untuk proposal."},
+ Flow:{c:"#10b981",hair:"#1b1b1f",sk:"#e8b896",hs:"bob",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Diagram alur / proses (misal flow STP) untuk proposal."},
+ Tridi:{c:"#f97316",hair:"#1b1b1f",sk:"#d9a47a",hs:"spiky",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Model & visual 3D untuk proposal atau presentasi."},
+ Pensi:{c:"#ec4899",hair:"#9a6536",sk:"#f0c4a0",hs:"sepundak",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Deck presentasi (slides) dari proposal."},
+ Surja:{c:"#eab308",hair:"#1b1b1f",sk:"#c98a5c",hs:"kribo",acc:"",room:"ADMIN",peran:"Surat Jalan PDF. Alur C: Surja lalu Invo."},
+ Puro:{c:"#ef4444",hair:"#3d2817",sk:"#e8b48a",hs:"neat",acc:"",room:"ADMIN",peran:"Purchase Order PDF. Alur B."},
+ Invo:{c:"#22c55e",hair:"#4a2e19",sk:"#dca070",hs:"sepundak",acc:"",room:"ADMIN",peran:"Invoice / tagihan PDF dari data PO & Surat Jalan."},
  Arsip:{c:"#8a5a2b",hair:"#a5a5a5",sk:"#e6c0a0",hs:"bun",acc:"goldglasses",room:"LIBRARY",peran:"Library. Simpan & catat semua file yang sudah di-approve ke Grok Arsco."},
- Anna:{c:"#a648b0",hair:"#4a2516",sk:"#e0aa7a",hs:"long",acc:"purpleglasses",room:"INVESTMENT",divisi:"Investment",peran:"Analis makro ekonomi. Jawab pertanyaan makro, bisa tambah/koreksi jawaban Cio."},
- Cio:{c:"#1f8fb5",hair:"#151515",sk:"#f0c9a8",hs:"spiky",acc:"shades",room:"INVESTMENT",divisi:"Investment",peran:"Chief Investment. Analisa spesifik satu emiten saham atau crypto."},
+ Anna:{c:"#9f1239",hair:"#9a6536",sk:"#e0aa7a",hs:"long",acc:"shades",bow:"#ffcf3f",room:"INVESTMENT",divisi:"Investment",peran:"Analis makro ekonomi. Jawab pertanyaan makro, bisa tambah/koreksi jawaban Cio."},
+ Cio:{c:"#38bdf8",hair:"#1b1b1f",sk:"#f0c9a8",hs:"spiky",acc:"shades",room:"INVESTMENT",divisi:"Investment",peran:"Chief Investment. Analisa spesifik satu emiten saham atau crypto."},
  Iteng:{c:"#475569",hair:"#111318",sk:"#e8b896",hs:"spiky",acc:"headphones",room:"IT",divisi:"IT",nama:"Iteng · IT Engineering",peran:"IT Engineering: bangun & rawat AI Office, routine, webhook, Apps Script dan tools para bot."}
 };
 var PAL=["#5c6bc0","#26a69a","#ef6c00","#8d6e63","#ec407a","#7cb342","#29b6f6"];
@@ -1665,9 +1665,6 @@ tallPlant(-14.4,13.3,0.95);plant(-9.6,13.3,0.8);rug(-14.2,9.6,-9.8,11.6,'#d5d8de
 /* ===== REVIEW ===== */
 rug(-7.6,5.4,-2.4,12.4,'#e6cfa6');
 (function(){var x=-5,z=8.6,w=1.6,d=3.8;B(x,z,w,d,0.76,0.06,'#c98d4a',{r:0.03});B(x,z,0.5,d-0.8,0,0.76,'#a8743c',{r:0.03});ob(x-w/2,z-d/2,x+w/2,z+d/2,0.28,2);
- var sT=canvasTex(512,96,function(cx,w2,h){cx.fillStyle='#2b2b3a';rr(cx,0,0,w2,h,16);cx.fill();cx.fillStyle='#ffd866';cx.font='900 46px Inter,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('MENUNGGU KRIS',w2/2,h/2+2)});
- var sg=grp(x,z,0);sg.position.y=0.82;B(0,0,1.3,0.04,0,0.26,'#2b2b3a',{p:sg});
- var pm=new T.Mesh(new T.PlaneGeometry(1.24,0.23),new T.MeshBasicMaterial({map:sT}));pm.position.set(0,0.13,0.022);sg.add(pm);var pm2=pm.clone();pm2.position.z=-0.022;pm2.rotation.y=Math.PI;sg.add(pm2);
  [[-0.45,-1.2],[0.45,0.1],[-0.4,1.3]].forEach(function(p,i){B(x+p[0],z+p[1],0.3,0.4,0.82,0.03+i*0.02,'#f4f1ea')});C(x+0.45,z-1.3,0.05,0.045,0.82,0.11,'#ffffff',{seg:12})})();
 var REVC=[];[7.4,8.6,9.8].forEach(function(z){REVC.push([-6.25,z,Math.PI/2],[-3.75,z,-Math.PI/2])});REVC.push([-5,11.35,Math.PI]);
 REVC.forEach(function(c){chair(c[0],c[1],c[2],'#8a5a2b')});
@@ -1984,7 +1981,8 @@ var ZV=new T.Vector3(0,0,1);
 function onHead(head,dir,r,m,g){var d=new T.Vector3(dir[0],dir[1],dir[2]).normalize();var o=new T.Mesh(g,m);o.position.copy(d.clone().multiplyScalar(r));o.quaternion.setFromUnitVectors(ZV,d);head.add(o);return o}
 function buildChibi(id,m){
  var root=new T.Group(),body=new T.Group();root.add(body);
- var cloth=mat(m.c,{r:0.62}),pants=mat('#2d2f3a',{r:0.7}),shoeM=mat('#1c1d24',{r:0.45}),skin=mat(m.sk,{r:0.55}),hairM=mat(m.hair,{r:0.5,ds:1});
+ var isSuit=m.acc==='suit'; /* v25: jas hitam Jon; karakter lain identik */
+ var cloth=mat(m.c,{r:isSuit?0.48:0.62,m:isSuit?0.12:0}),pants=mat(isSuit?'#15171c':'#2d2f3a',{r:0.7}),shoeM=mat(isSuit?'#0e0f12':'#1c1d24',{r:0.45}),skin=mat(m.sk,{r:0.55}),hairM=mat(m.hair,{r:0.5,ds:1});
  var P={root:root,body:body,top:1.58};
  function sh(o){o.castShadow=true;o.receiveShadow=true;return o}
  function leg(s){var p=new T.Group();p.position.set(0.105*s,0.42,0);var l=sh(new T.Mesh(geo('leg',function(){return new T.CapsuleGeometry(0.085,0.2,4,12)}),pants));l.position.y=-0.185;p.add(l);
@@ -2004,14 +2002,75 @@ function buildChibi(id,m){
  var mouth=new T.Mesh(geo('mouth',function(){return new T.TorusGeometry(0.045,0.012,8,16,Math.PI)}),mat('#7a3b2b',{r:0.6}));mouth.position.set(0,-0.135,0.338);mouth.rotation.set(0.38,0,Math.PI);head.add(mouth);
  function cap(th,tilt){var c=sh(new T.Mesh(geo('cap'+th,function(){return new T.SphereGeometry(0.395,36,18,0,Math.PI*2,0,th)}),hairM));c.rotation.x=tilt;head.add(c);return c}
  function blob(x,y,z,r,sx,sy,sz,rx,rz){var b=sh(new T.Mesh(geo('hb'+r,function(){return new T.SphereGeometry(r,20,14)}),hairM));b.position.set(x,y,z);b.scale.set(sx,sy,sz);b.rotation.set(rx||0,0,rz||0);head.add(b);return b}
- var hs=m.hs||'short';
- if(hs==='short'){cap(1.32,-0.5);blob(0,0.25,0.2,0.17,1.55,0.5,0.85,0.55)}
- else if(hs==='neat'){cap(1.3,-0.48);blob(0.07,0.27,0.19,0.17,1.6,0.48,0.85,0.55,-0.18)}
- else if(hs==='spiky'){cap(1.25,-0.42);for(var k=0;k<6;k++){var a=k/6*Math.PI*2,sk=sh(new T.Mesh(geo('spk',function(){return new T.ConeGeometry(0.075,0.2,8)}),hairM));sk.position.set(Math.sin(a)*0.2,0.33,Math.cos(a)*0.2-0.04);sk.rotation.set(Math.cos(a)*0.6,0,-Math.sin(a)*0.6);head.add(sk)}blob(0,0.25,0.2,0.16,1.5,0.5,0.8,0.55)}
- else if(hs==='bob'){cap(1.32,-0.38);blob(0,-0.02,-0.12,0.36,1.12,1.0,0.9);[-1,1].forEach(function(s){blob(0.31*s,-0.1,0.04,0.13,0.9,1.9,1.1)});blob(0,0.25,0.2,0.17,1.6,0.5,0.85,0.55)}
- else if(hs==='long'){cap(1.34,-0.42);var bk=sh(new T.Mesh(geo('lh',function(){return new T.CapsuleGeometry(0.3,0.42,6,16)}),hairM));bk.position.set(0,-0.3,-0.16);bk.scale.set(1.12,1,0.55);head.add(bk);[-1,1].forEach(function(s){blob(0.32*s,-0.2,0.02,0.12,0.85,2.4,1)});blob(0.05,0.25,0.2,0.17,1.6,0.5,0.85,0.55,-0.15)}
- else if(hs==='bun'){cap(1.3,-0.42);blob(0,0.32,-0.22,0.15,1,1,1);blob(0,0.25,0.2,0.16,1.5,0.45,0.8,0.55)}
- var acc=m.acc||'',gold=mat('#ffcf3f',{r:0.3,m:0.65});
+ var hs=m.hs||'short',acc=m.acc||'',hatOn=acc==='hardhat';
+ /* v25: rambut di bawah helm tidak boleh tembus kubah. Tanpa helm, gaya lama tetap identik. */
+ function curl(x,y,z,r,sx,sy,sz){var b=sh(new T.Mesh(geo('hb'+r,function(){return new T.SphereGeometry(r,20,14)}),hairM));b.position.set(x,y,z);b.scale.set(sx||1,sy||1,sz||1);head.add(b);return b}
+ if(hatOn){
+  /* --- rambut di bawah brim helm (y <= ~0.02), tidak ada cap/spike di kubah --- */
+  if(hs==='kribo'){
+   [-1,1].forEach(function(s){
+    curl(0.34*s,-0.01,0.14,0.065);curl(0.37*s,0.01,0.07,0.055);curl(0.35*s,-0.07,0.11,0.05);
+    curl(0.36*s,0.02,0.00,0.06);curl(0.33*s,-0.08,0.02,0.05);curl(0.34*s,-0.02,-0.08,0.055);
+    curl(0.31*s,0.01,-0.16,0.05);curl(0.28*s,-0.08,-0.10,0.048);
+   });
+   curl(0,0.00,-0.32,0.065);curl(0.10,-0.02,-0.30,0.055);curl(-0.10,-0.02,-0.30,0.055);
+   curl(0.16,0.01,-0.28,0.05);curl(-0.16,0.01,-0.28,0.05);curl(0,-0.08,-0.28,0.05);curl(0.07,-0.06,-0.26,0.045);curl(-0.07,-0.06,-0.26,0.045);
+  }else if(hs==='spiky'){
+   [-1,1].forEach(function(s){
+    curl(0.36*s,-0.02,0.12,0.08,1.15,0.7,1);curl(0.37*s,-0.02,0.00,0.075,1.05,0.65,1);curl(0.34*s,-0.05,-0.16,0.07);
+    var sk=sh(new T.Mesh(geo('spkSide',function(){return new T.ConeGeometry(0.06,0.16,8)}),hairM));sk.position.set(0.38*s,-0.01,-0.06);sk.rotation.set(0.65,0,-s*1.2);head.add(sk);
+    var sk2=sh(new T.Mesh(geo('spkSide2',function(){return new T.ConeGeometry(0.05,0.14,8)}),hairM));sk2.position.set(0.34*s,-0.02,-0.20);sk2.rotation.set(0.95,0,-s*0.9);head.add(sk2);
+   });
+   curl(0,-0.02,-0.34,0.085,1.2,0.65,0.9);
+   var bk=sh(new T.Mesh(geo('spkBack',function(){return new T.ConeGeometry(0.06,0.16,8)}),hairM));bk.position.set(0,-0.01,-0.36);bk.rotation.set(1.15,0,0);head.add(bk);
+   var bk2=sh(new T.Mesh(geo('spkBack2',function(){return new T.ConeGeometry(0.05,0.13,8)}),hairM));bk2.position.set(0.12,-0.02,-0.34);bk2.rotation.set(1.05,0,0.35);head.add(bk2);
+   var bk3=sh(new T.Mesh(geo('spkBack3',function(){return new T.ConeGeometry(0.05,0.13,8)}),hairM));bk3.position.set(-0.12,-0.02,-0.34);bk3.rotation.set(1.05,0,-0.35);head.add(bk3);
+  }else if(hs==='neat'||hs==='short'){
+   curl(0.07,0.00,0.26,0.08,1.3,0.4,0.7); /* sidik tipis di pelipis/belakang */
+   [-1,1].forEach(function(s){curl(0.33*s,-0.02,0.08,0.07,0.9,0.7,1)});
+   curl(0,0.02,-0.30,0.09,1.15,0.55,0.8);
+  }else if(hs==='bob'){
+   curl(0,-0.04,-0.20,0.30,1.2,0.9,0.9);
+   [-1,1].forEach(function(s){
+    var bob=sh(new T.Mesh(geo('bobSide',function(){return new T.CapsuleGeometry(0.12,0.16,6,14)}),hairM));
+    bob.position.set(0.32*s,-0.12,0.05);bob.scale.set(1.05,1.15,1.05);bob.rotation.set(0.15,0,s*0.12);head.add(bob);
+    curl(0.26*s,-0.24,0.10,0.11,1.05,1.05,1.0);
+   });
+  }else if(hs==='sepundak'){
+   var bkS=sh(new T.Mesh(geo('sepBk',function(){return new T.CapsuleGeometry(0.22,0.36,6,16)}),hairM));bkS.position.set(0,-0.22,-0.18);bkS.scale.set(1.28,1.0,0.7);head.add(bkS);
+   [-1,1].forEach(function(s){
+    var lock=sh(new T.Mesh(geo('sepSide',function(){return new T.CapsuleGeometry(0.12,0.42,6,16)}),hairM));
+    lock.position.set(0.31*s,-0.26,0.03);lock.scale.set(1.05,1,0.95);lock.rotation.set(0.08,0,s*0.08);head.add(lock);
+    curl(0.30*s,-0.08,0.08,0.11,0.95,0.9,1);
+   });
+  }else if(hs==='long'){
+   var bkL=sh(new T.Mesh(geo('lhHat',function(){return new T.CapsuleGeometry(0.28,0.58,6,16)}),hairM));bkL.position.set(0,-0.40,-0.17);bkL.scale.set(1.18,1,0.55);head.add(bkL);
+   [-1,1].forEach(function(s){curl(0.33*s,-0.12,0.03,0.12,0.9,1.6,1);curl(0.31*s,-0.38,0.02,0.115,0.88,2.2,1);curl(0.27*s,-0.62,0.00,0.10,0.9,1.5,0.95)});
+  }
+ }else{
+  /* --- gaya rambut tanpa helm: short/neat/spiky/bob/bun IDENTIK v24; long sedikit lebih panjang; +kribo +sepundak --- */
+  if(hs==='short'){cap(1.32,-0.5);blob(0,0.25,0.2,0.17,1.55,0.5,0.85,0.55)}
+  else if(hs==='neat'){cap(1.3,-0.48);blob(0.07,0.27,0.19,0.17,1.6,0.48,0.85,0.55,-0.18)}
+  else if(hs==='spiky'){cap(1.25,-0.42);for(var k=0;k<6;k++){var a=k/6*Math.PI*2,sk=sh(new T.Mesh(geo('spk',function(){return new T.ConeGeometry(0.075,0.2,8)}),hairM));sk.position.set(Math.sin(a)*0.2,0.33,Math.cos(a)*0.2-0.04);sk.rotation.set(Math.cos(a)*0.6,0,-Math.sin(a)*0.6);head.add(sk)}blob(0,0.25,0.2,0.16,1.5,0.5,0.8,0.55)}
+  else if(hs==='bob'){cap(1.32,-0.38);blob(0,-0.02,-0.12,0.36,1.12,1.0,0.9);[-1,1].forEach(function(s){blob(0.31*s,-0.1,0.04,0.13,0.9,1.9,1.1)});blob(0,0.25,0.2,0.17,1.6,0.5,0.85,0.55)}
+  else if(hs==='long'){cap(1.34,-0.42);var bk=sh(new T.Mesh(geo('lh',function(){return new T.CapsuleGeometry(0.3,0.42,6,16)}),hairM));bk.position.set(0,-0.3,-0.16);bk.scale.set(1.12,1,0.55);head.add(bk);[-1,1].forEach(function(s){blob(0.32*s,-0.2,0.02,0.12,0.85,2.4,1)});blob(0.05,0.25,0.2,0.17,1.6,0.5,0.85,0.55,-0.15);
+   /* v25: perpanjang lewat bahu supaya beda jelas dari sepundak */
+   var bk2=sh(new T.Mesh(geo('lhLong',function(){return new T.CapsuleGeometry(0.24,0.44,6,16)}),hairM));bk2.position.set(0,-0.62,-0.14);bk2.scale.set(1.12,1,0.58);head.add(bk2);
+   [-1,1].forEach(function(s){var lock=sh(new T.Mesh(geo('lhSide2',function(){return new T.CapsuleGeometry(0.11,0.46,6,16)}),hairM));lock.position.set(0.29*s,-0.52,0.01);lock.scale.set(0.95,1,0.95);head.add(lock)})}
+  else if(hs==='bun'){cap(1.3,-0.42);blob(0,0.32,-0.22,0.15,1,1,1);blob(0,0.25,0.2,0.16,1.5,0.45,0.8,0.55)}
+  else if(hs==='kribo'){
+   cap(1.22,-0.38);
+   [[0,0.36,0.02,0.125],[0.13,0.34,0.10,0.11],[-0.13,0.34,0.10,0.11],[0.18,0.30,-0.04,0.105],[-0.18,0.30,-0.04,0.105],[0,0.33,-0.14,0.12],[0.10,0.28,0.20,0.09],[-0.10,0.26,0.21,0.09],[0,0.18,0.26,0.08],[0.30,0.12,0.08,0.10],[-0.30,0.12,0.08,0.10],[0.29,0.18,-0.10,0.10],[-0.29,0.18,-0.10,0.10],[0.22,0.08,-0.24,0.10],[-0.22,0.08,-0.24,0.10],[0,0.10,-0.30,0.11],[0.14,-0.02,-0.26,0.09],[-0.14,-0.02,-0.26,0.09],[0.26,0.00,0.16,0.08],[-0.26,0.00,0.16,0.08]].forEach(function(p){curl(p[0],p[1],p[2],p[3])});
+  }else if(hs==='sepundak'){
+   cap(1.32,-0.40);var bkS=sh(new T.Mesh(geo('sepBk',function(){return new T.CapsuleGeometry(0.22,0.36,6,16)}),hairM));bkS.position.set(0,-0.20,-0.18);bkS.scale.set(1.28,1.0,0.7);head.add(bkS);
+   [-1,1].forEach(function(s){
+    var lock=sh(new T.Mesh(geo('sepSide',function(){return new T.CapsuleGeometry(0.12,0.42,6,16)}),hairM));
+    lock.position.set(0.31*s,-0.24,0.03);lock.scale.set(1.05,1,0.95);lock.rotation.set(0.08,0,s*0.08);head.add(lock);
+   });
+   blob(0,0.25,0.20,0.17,1.55,0.48,0.85,0.55);
+  }
+ }
+ var gold=mat('#ffcf3f',{r:0.3,m:0.65});
  function glasses(c,dark){var gm=mat(c,{r:0.3,m:0.5});[-1,1].forEach(function(s){var l;if(dark){l=new T.Mesh(rbox(0.16,0.1,0.03,0.03),mat('#111318',{r:0.15,m:0.4}))}else{l=new T.Mesh(geo('gls',function(){return new T.TorusGeometry(0.083,0.014,8,22)}),gm)}l.position.set(0.135*s,-0.03,0.372);head.add(l);
   var tp=new T.Mesh(rbox(0.016,0.016,0.3,0),gm);tp.position.set(0.355*s,-0.02,0.2);tp.rotation.y=0.25*s;head.add(tp)});
   var br=new T.Mesh(rbox(0.07,0.016,0.016,0),gm);br.position.set(0,-0.02,0.385);head.add(br)}
@@ -2022,8 +2081,20 @@ function buildChibi(id,m){
   var shirt=new T.Mesh(rbox(0.17,0.2,0.03,0.01),mat('#ffffff'));shirt.position.set(0,0.79,0.19);shirt.rotation.x=-0.22;body.add(shirt);
   var tie=new T.Mesh(rbox(0.07,0.22,0.025,0.01),mat('#e0b100',{r:0.4}));tie.position.set(0,0.74,0.21);tie.rotation.x=-0.2;body.add(tie);
   var knot=new T.Mesh(geo('knot',function(){return new T.SphereGeometry(0.035,10,8)}),mat('#e0b100',{r:0.4}));knot.position.set(0,0.86,0.205);body.add(knot)}
- else if(acc==='hardhat'){var hh=new T.Group();hh.position.y=0.05;head.add(hh);var dome=sh(new T.Mesh(geo('dome',function(){return new T.SphereGeometry(0.415,30,14,0,Math.PI*2,0,Math.PI/2)}),mat('#ffcc00',{r:0.35})));dome.scale.y=0.92;hh.add(dome);
-  var brim=sh(new T.Mesh(geo('brim',function(){return new T.CylinderGeometry(0.48,0.48,0.035,32)}),mat('#e0a800',{r:0.4})));brim.position.y=0.02;hh.add(brim);var ridge=new T.Mesh(rbox(0.08,0.07,0.68,0.03),mat('#e0a800',{r:0.4}));ridge.position.y=0.37;hh.add(ridge);P.top=1.68}
+ else if(acc==='suit'){ /* v25: jas hitam Jon, tanpa mahkota */
+  var shirt=new T.Mesh(rbox(0.125,0.36,0.045,0.012),mat('#f8fafc',{r:0.45}));shirt.position.set(0,0.70,0.198);shirt.rotation.x=-0.18;body.add(shirt);
+  [-1,1].forEach(function(s){var cl=new T.Mesh(rbox(0.09,0.065,0.028,0.008),mat('#ffffff',{r:0.45}));cl.position.set(0.068*s,0.905,0.205);cl.rotation.set(-0.4,0.22*s,0.42*s);body.add(cl)});
+  var lapelM=mat('#2c313c',{r:0.5,m:0.08});
+  [-1,1].forEach(function(s){var lap=new T.Mesh(rbox(0.115,0.30,0.032,0.012),lapelM);lap.position.set(0.105*s,0.76,0.212);lap.rotation.set(-0.22,0.42*s,0.18*s);body.add(lap)});
+  var tie=new T.Mesh(rbox(0.06,0.27,0.024,0.008),mat('#b91c1c',{r:0.42}));tie.position.set(0,0.68,0.228);tie.rotation.x=-0.18;body.add(tie);
+  var knot=new T.Mesh(geo('knot',function(){return new T.SphereGeometry(0.032,10,8)}),mat('#e0b100',{r:0.35,m:0.25}));knot.position.set(0,0.855,0.222);body.add(knot);
+  var pocket=new T.Mesh(rbox(0.09,0.055,0.016,0.006),lapelM);pocket.position.set(-0.145,0.62,0.185);body.add(pocket);
+ }
+ else if(acc==='hardhat'){var hatC=m.hat||'#ffcc00',brimC=m.hatBrim||(m.hat?'#b6c3d1':'#e0a800'),ridgeC=m.hatRidge||(m.hat?'#e8eef4':'#e0a800');
+  var hh=new T.Group();hh.position.y=0.05;head.add(hh);var dome=sh(new T.Mesh(geo('dome',function(){return new T.SphereGeometry(0.415,30,14,0,Math.PI*2,0,Math.PI/2)}),mat(hatC,{r:0.38,m:m.hat?0.08:0})));dome.scale.y=0.92;hh.add(dome);
+  var brim=sh(new T.Mesh(geo('brim',function(){return new T.CylinderGeometry(0.48,0.48,0.035,32)}),mat(brimC,{r:0.42})));brim.position.y=0.02;hh.add(brim);
+  if(m.hat){var er=new T.Mesh(geo('hatEdge',function(){return new T.TorusGeometry(0.448,0.013,8,36)}),mat(m.hatEdge||'#8fa0b5',{r:0.45}));er.rotation.x=Math.PI/2;er.position.y=0.01;hh.add(er)}
+  var ridge=new T.Mesh(rbox(0.08,0.07,0.68,0.03),mat(ridgeC,{r:0.4}));ridge.position.y=0.37;hh.add(ridge);P.top=1.68}
  else if(acc==='headphones'){var band2=new T.Mesh(geo('hpb',function(){return new T.TorusGeometry(0.415,0.03,8,28,Math.PI)}),mat('#0b5f5b',{r:0.4}));band2.position.y=0.02;head.add(band2);
   [-1,1].forEach(function(s){var cup=sh(new T.Mesh(geo('hpc',function(){return new T.CylinderGeometry(0.12,0.12,0.09,20)}),mat('#0e9f9a',{r:0.4})));cup.rotation.z=Math.PI/2;cup.position.set(0.4*s,-0.02,0);head.add(cup)});P.top=1.65}
  else if(acc==='vr'){var vr=sh(new T.Mesh(rbox(0.5,0.2,0.2,0.06),mat('#1f2230',{r:0.35})));vr.position.set(0,0,0.33);head.add(vr);var lens=new T.Mesh(rbox(0.38,0.05,0.012,0.005),mat('#5ad1ff',{e:'#5ad1ff',ei:1.3}));lens.position.set(0,0,0.432);head.add(lens);
@@ -2038,7 +2109,7 @@ function buildChibi(id,m){
  else if(acc==='glasses'){glasses('#333333');var pen=new T.Group();pen.position.set(0.37,0.12,0.04);pen.rotation.set(0.4,0,0.45);head.add(pen);pen.add(new T.Mesh(geo('pen',function(){return new T.CylinderGeometry(0.02,0.02,0.3,8)}),mat('#c0504d')));var pt=new T.Mesh(geo('pent',function(){return new T.ConeGeometry(0.02,0.06,8)}),mat('#f0c9a8'));pt.position.y=-0.18;pt.rotation.x=Math.PI;pen.add(pt)}
  else if(acc==='goldglasses'){glasses('#b8860b')}
  else if(acc==='purpleglasses'){glasses('#a648b0')}
- else if(acc==='shades'){glasses('#111318',true);var bw=mat('#f2c94c',{r:0.4});[-1,1].forEach(function(s){var w2=new T.Mesh(geo('bow',function(){return new T.ConeGeometry(0.06,0.11,4)}),bw);w2.rotation.z=s*Math.PI/2;w2.position.set(0.055*s,0.9,0.19);body.add(w2)});var kn=new T.Mesh(geo('bk',function(){return new T.SphereGeometry(0.03,8,6)}),bw);kn.position.set(0,0.9,0.2);body.add(kn)}
+ else if(acc==='shades'){glasses('#111318',true);var bw=mat(m.bow||'#f2c94c',{r:0.4});[-1,1].forEach(function(s){var w2=new T.Mesh(geo('bow',function(){return new T.ConeGeometry(0.06,0.11,4)}),bw);w2.rotation.z=s*Math.PI/2;w2.position.set(0.055*s,0.9,0.19);body.add(w2)});var kn=new T.Mesh(geo('bk',function(){return new T.SphereGeometry(0.03,8,6)}),bw);kn.position.set(0,0.9,0.2);body.add(kn)}
  if(hs==='bun')P.top=1.72;if(hs==='spiky'&&P.top<1.64)P.top=1.64;
  var cupG=new T.Group();cupG.add(new T.Mesh(geo('cup',function(){return new T.CylinderGeometry(0.06,0.05,0.12,12)}),mat('#ffffff',{r:0.4})));var cof=new T.Mesh(geo('cof',function(){return new T.CircleGeometry(0.052,12)}),mat('#6b4a35'));cof.rotation.x=-Math.PI/2;cof.position.y=0.061;cupG.add(cof);
  cupG.position.set(0,-0.04,0.08);cupG.visible=false;P.handR.add(cupG);P.cup=cupG;
