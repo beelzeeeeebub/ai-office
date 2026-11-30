@@ -1345,20 +1345,22 @@ function monitor(x,z,ry,kind,owner){var g=grp(x,z,ry);
  var tex=screenTex(kind,hash(owner||'x')%7),sm=new T.MeshBasicMaterial({map:tex,color:col('#5b6478')});
  var s=new T.Mesh(geo('scr',function(){return new T.PlaneGeometry(0.64,0.38)}),sm);s.position.set(0,1.19,-0.025);s.rotation.y=Math.PI;g.add(s);
  SCREENS.push({m:sm,owner:owner,on:0});return g}
-/** meja kerja: pekerja duduk di sisi utara (z-) menghadap +z */
-function desk(x,z,w,owner,mons,kinds,extra){var d=1.0,g=grp(x,z,0);
+/** meja kerja: default menghadap +z (kursi di z-). ry opsional memutar meja+monitor+kursi. */
+function desk(x,z,w,owner,mons,kinds,extra,ry){ry=ry||0;var d=1.0,g=grp(x,z,ry);
  B(0,0,w,d,0.74,0.06,WOOD,{p:g,r:0.025});
  B(-w/2+0.06,0,0.06,d-0.08,0,0.74,WOODD,{p:g});B(w/2-0.06,0,0.06,d-0.08,0,0.74,WOODD,{p:g});
  B(0,d/2-0.08,w-0.16,0.04,0.3,0.42,WOODD,{p:g});
  B(w/2-0.4,-0.05,0.45,0.6,0,0.6,'#e9e4da',{p:g,r:0.02});B(w/2-0.4,-0.36,0.3,0.02,0.42,0.03,'#9b8a72',{p:g});B(w/2-0.4,-0.36,0.3,0.02,0.18,0.03,'#9b8a72',{p:g});
- ob(x-w/2,z-d/2,x+w/2,z+d/2,0.28,2);
- for(var i=0;i<mons;i++)monitor(x+(i-(mons-1)/2)*0.76,z+d/2-0.24,0,kinds[i%kinds.length],owner);
+ if(ry)rotOb(x,z,w,d,ry,0,0,0.28,2);else ob(x-w/2,z-d/2,x+w/2,z+d/2,0.28,2);
+ var co=Math.cos(ry),si=Math.sin(ry);
+ function wrld(lx,lz){return {x:x+lx*co+lz*si,z:z-lx*si+lz*co}}
+ for(var i=0;i<mons;i++){var p=wrld((i-(mons-1)/2)*0.76,d/2-0.24);monitor(p.x,p.z,ry,kinds[i%kinds.length],owner)}
  B(0,-d/2+0.2,0.56,0.18,0.8,0.025,'#d9dbe3',{p:g,r:0.008});
  B(0.42,-d/2+0.22,0.08,0.12,0.8,0.03,'#d9dbe3',{p:g,r:0.02});
  B(-w/2+0.32,-0.05,0.3,0.4,0.8,0.02,'#f4f1ea',{p:g});
  C(w/2-0.25,0.05,0.05,0.045,0.8,0.11,['#ffffff','#f2a900','#2f6fdf'][hash(owner)%3],{p:g,seg:12});
  if(extra!=='nopot')potPlant(-w/2+0.18,0.8,0.3,0.55,g);
- return {x:x,z:z-d/2-0.2}}
+ var ch=wrld(0,-d/2-0.2);return {x:ch.x,z:ch.z,yaw:ry}}
 function chair(x,z,yaw,c,exec){var g=grp(x,z,yaw);c=c||'#3b3f4c';
  C(0,0,0.04,0.04,0.08,0.34,'#555a66',{p:g,seg:10});
  for(var i=0;i<5;i++){var a=i*Math.PI*2/5,leg=B(Math.sin(a)*0.15,Math.cos(a)*0.15,0.05,0.3,0.04,0.04,'#555a66',{p:g});leg.rotation.y=a}
@@ -1691,11 +1693,12 @@ armSeat('LIBRARY',-16.2,6.6,-Math.PI/2,'#a8553a');sideTable(-16.2,5.5,'#8b5e3c',
 (function(){var x=-16.75,z=12.6;C(x,z,0.2,0.24,0,0.05,'#5a3a26');C(x,z,0.03,0.03,0.05,0.8,'#5a3a26',{seg:8});S(x,1.12,z,0.28,'#e3c565',{seg:24});obc(x,z,0.3,0.15,2)})();
 
 /* ===== PRINT ===== v28: Ruang Content Creator — studio Koret & Kobri ===== */
-/* dua meja menghadap utara, lorong tengah x=-12 dari pintu z=2.2 tetap lapang */
-HOME.Koret=desk(-13.55,6.35,1.85,'Koret',2,['slides','doc']);
-HOME.Kobri=desk(-10.45,6.35,1.85,'Kobri',2,['doc','slides']);
-rug(-14.7,5.05,-9.3,7.15,'#e8d8cc');
-/* moodboard / storyboard di dinding barat, utara meja */
+/* dua meja di tengah, berjajar di sumbu Z, menghadap papan CONTENT STUDIO di dinding barat (yaw=-PI/2). Lorong pintu x=-12,z=2.2 tetap lapang. */
+var FACE_W=-Math.PI/2;
+HOME.Koret=desk(-11.6,6.2,1.85,'Koret',2,['slides','doc'],null,FACE_W);
+HOME.Kobri=desk(-11.6,8.6,1.85,'Kobri',2,['doc','slides'],null,FACE_W);
+rug(-12.45,5.1,-10.05,9.7,'#e8d8cc');
+/* moodboard / storyboard di dinding barat, terpusat di z=7.4 di depan kedua meja */
 var csT=canvasTex(1024,512,function(cx,w,h){
  cx.fillStyle='#1f1a17';cx.fillRect(0,0,w,h);
  cx.fillStyle='#f3ece4';cx.font='800 48px Inter,Segoe UI,sans-serif';cx.textAlign='left';cx.fillText('CONTENT STUDIO',36,64);
@@ -1725,9 +1728,9 @@ var csT=canvasTex(1024,512,function(cx,w,h){
   cx.fillStyle='#fffdf9';cx.font='700 16px Inter,sans-serif';cx.textAlign='center';cx.fillText(s[0],tx+sw/2,ty+24);cx.textAlign='left';tx+=sw+8});
  function roundRect(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
 });
-wallBoard(-14.92,1.62,8.7,Math.PI/2,3.0,1.5,csT,'#3a2f2a');
+wallBoard(-14.92,1.62,7.4,Math.PI/2,3.6,1.5,csT,'#3a2f2a');
 /* ring light + tripod di sudut tenggara, tidak menutupi pintu atau meja */
-(function(){var x=-9.48,z=3.55,g=grp(x,z,-0.73); /* menghadap meja Koret/Kobri */
+(function(){var x=-9.48,z=3.55,g=grp(x,z,-0.50); /* menghadap tengah kedua meja */
  C(0,0,0.18,0.20,0,0.03,'#1c1d22',{p:g,seg:10});
  C(0,0,0.022,0.022,0.03,1.42,'#1c1d22',{p:g,seg:8});
  C(0,0,0.05,0.05,1.42,0.045,'#2a2c32',{p:g,seg:8});
@@ -2018,7 +2021,7 @@ var SPOTS={
  BOSS:[sp(4.2,-9.2,PI,'sit'),sp(5.8,-9.2,PI,'sit'),sp(0.62,-7.27,PI/2,'sit',F),sp(0.62,-5.93,PI/2,'sit',F),sp(2.6,-4.0,PI),sp(7.4,-4.0,PI)],
  INVESTMENT:[sp(21.4,-7.0,PI/2,'sit'),sp(23.8,-7.0,-PI/2,'sit'),sp(22.6,-8.2,0,'sit'),sp(22.6,-5.8,PI,'sit'),sp(11.0,-7.55,PI/2,'sit',F),sp(11.0,-5.45,PI/2,'sit',F),sp(22.6,-12.9,PI)],
  LIBRARY:[sp(-24.4,11.6,PI/2,'sit'),sp(-22.0,11.6,-PI/2,'sit'),sp(-21.2,5.4,-PI/2),sp(-18.8,7.2,PI/2),sp(-24.7,5.0,-PI/2)],
- PRINT:[sp(-9.48,3.55,-PI/2),sp(-14.35,8.7,-PI/2)],
+ PRINT:[sp(-9.48,3.55,-PI/2),sp(-14.15,7.4,-PI/2)],
  REVIEW:REVC.map(function(c){return sp(c[0],c[1],c[2],'sit')}).concat([sp(-7.4,7.4,PI/2),sp(-2.6,7.4,-PI/2),sp(-7.4,9.8,PI/2),sp(-2.6,9.8,-PI/2),sp(-5,5.7,0),sp(-3.6,5.7,-PI*0.15),sp(-3.0,12.6,PI)]),
  MEETING:MEET.map(function(c){return sp(c[0],c[1],c[2],'sit')}),
  CAFE:[],
@@ -2037,7 +2040,7 @@ var LOUNGE={ENGINEER:[],ADMIN:[],BOSS:[],INVESTMENT:[],LIBRARY:[],IT:[],PRINT:[]
 (function(){var EX={ENGINEER:[[-24.9,-7.55],[-24.9,-5.45]],ADMIN:[],BOSS:[[0.62,-7.27],[0.62,-5.93]],INVESTMENT:[[11.0,-7.55],[11.0,-5.45]],LIBRARY:[[-24.4,11.6],[-22.0,11.6]]};
  Object.keys(EX).forEach(function(r){EX[r].forEach(function(c){var f=SPOTS[r].filter(function(q){return Math.abs(q.x-c[0])<0.02&&Math.abs(q.z-c[1])<0.02})[0];if(f){f.lounge=r;LOUNGE[r].push(f)}})});
  LS.forEach(function(q){var q2=sp(q[1],q[2],q[3],'sit',F);q2.lounge=q[0];SPOTS[q[0]].push(q2);LOUNGE[q[0]].push(q2)})})();
-Object.keys(HOME).forEach(function(id){var h=HOME[id];h.spot=sp(h.x,h.z,0,h.pose||'desk');h.spot.home=id;if(!h.pose)chair(h.x,h.z,0,id==='Jon'?'#2a2530':id==='Iteng'?'#4c1d95':'#3b3f4c',id==='Jon')});
+Object.keys(HOME).forEach(function(id){var h=HOME[id],hy=h.yaw||0;h.spot=sp(h.x,h.z,hy,h.pose||'desk');h.spot.home=id;if(!h.pose)chair(h.x,h.z,hy,id==='Jon'?'#2a2530':id==='Iteng'?'#4c1d95':'#3b3f4c',id==='Jon')});
 var HOMEROOM={Prop:'ADMIN',Itung:'ENGINEER',Iteng:'IT',Flow:'ENGINEER',Tridi:'ENGINEER',Pensi:'ENGINEER',Surja:'ADMIN',Puro:'ADMIN',Invo:'ADMIN',Jon:'BOSS',Anna:'INVESTMENT',Cio:'INVESTMENT',Arsip:'LIBRARY',Koret:'PRINT',Kobri:'PRINT'};
 function apOf(s){if(s.ap)return s.ap;var fx=Math.sin(s.yaw),fz=Math.cos(s.yaw),rx=fz,rz=-fx,c;
  if(s.pose==='stand'||s.pose==='counter')c=[[0,0]];
