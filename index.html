@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" href="data:,">
 <title>AI Office · Arsco × Investment</title>
+<!-- v28: Ruang Content Creator (PRINT) + Koret & Kobri -->
 <style>
 :root{--glass:rgba(22,26,40,.78);--line:rgba(255,255,255,.10);--txt:#eef1f8;--mut:#9aa3b8;
 --idle:#9aa0a6;--work:#22c55e;--wait:#f2a900;--hand:#9b51e0;--done:#27ae60;--pw:350px}
@@ -339,7 +340,7 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
 /* ===== KONFIGURASI: alamat API Apps Script (deployment /exec). Ganti di sini kalau deployment berubah. ===== */
 var API_URL_DEFAULT="https://script.google.com/macros/s/AKfycbzOKVqfYcW3mhljkrGyyzAYy_GBaPnugamIdP3Bp_Ya0BbYt5D68dciKol5CqilXiGpVQ/exec";
 var AIO=(function(){
-var ROOMNAMES={ENGINEER:"Ruang Engineer",ADMIN:"Ruang Admin",BOSS:"Ruang Boss · Jon",INVESTMENT:"Ruang Investment",LIBRARY:"Library · Arsip",PRINT:"Ruang Print",REVIEW:"Review / Approval",LOBBY:"Lobby",IT:"Ruang IT · Iteng",MEETING:"Weekly Report",WEEKLY:"Weekly Report",WEEKLY_REPORT:"Weekly Report",CAFE:"Cafe",MUSHOLA:"Rooftop · Taman",ROOFTOP:"Rooftop · Taman"};
+var ROOMNAMES={ENGINEER:"Ruang Engineer",ADMIN:"Ruang Admin",BOSS:"Ruang Boss · Jon",INVESTMENT:"Ruang Investment",LIBRARY:"Library · Arsip",PRINT:"Ruang Content Creator",CONTENT:"Ruang Content Creator",CREATIVE:"Ruang Content Creator",CONTENT_CREATOR:"Ruang Content Creator",REVIEW:"Review / Approval",LOBBY:"Lobby",IT:"Ruang IT · Iteng",MEETING:"Weekly Report",WEEKLY:"Weekly Report",WEEKLY_REPORT:"Weekly Report",CAFE:"Cafe",MUSHOLA:"Rooftop · Taman",ROOFTOP:"Rooftop · Taman"};
 var META={
  Jon:{c:"#1c1f26",hair:"#1b1b1f",sk:"#efc2a0",hs:"neat",acc:"suit",sc:1.06,room:"BOSS",divisi:"Boss",peran:"Boss. Terima tugas dari Kris, bagi ke bot yang tepat, cek hasil, kirim file yang di-approve ke Arsip."},
  Prop:{c:"#7c3aed",hair:"#3d2817",sk:"#f3c7a3",hs:"spiky",acc:"",room:"ADMIN",peran:"Proposal penawaran Arsco (Google Docs). Alur A: dibantu Itung, Flow, Tridi, Pensi."},
@@ -353,7 +354,9 @@ var META={
  Arsip:{c:"#8a5a2b",hair:"#a5a5a5",sk:"#e6c0a0",hs:"bun",acc:"goldglasses",room:"LIBRARY",peran:"Library. Simpan & catat semua file yang sudah di-approve ke Grok Arsco."},
  Anna:{c:"#9f1239",hair:"#9a6536",sk:"#e0aa7a",hs:"long",acc:"shades",bow:"#ffcf3f",room:"INVESTMENT",divisi:"Investment",peran:"Analis makro ekonomi. Jawab pertanyaan makro, bisa tambah/koreksi jawaban Cio."},
  Cio:{c:"#38bdf8",hair:"#1b1b1f",sk:"#f0c9a8",hs:"spiky",acc:"shades",room:"INVESTMENT",divisi:"Investment",peran:"Chief Investment. Analisa spesifik satu emiten saham atau crypto."},
- Iteng:{c:"#475569",hair:"#111318",sk:"#e8b896",hs:"spiky",acc:"headphones",room:"IT",divisi:"IT",nama:"Iteng · IT Engineering",peran:"IT Engineering: bangun & rawat AI Office, routine, webhook, Apps Script dan tools para bot."}
+ Iteng:{c:"#475569",hair:"#111318",sk:"#e8b896",hs:"spiky",acc:"headphones",room:"IT",divisi:"IT",nama:"Iteng · IT Engineering",peran:"IT Engineering: bangun & rawat AI Office, routine, webhook, Apps Script dan tools para bot."},
+ Koret:{c:"#e85d4a",pocket:"#c94d3d",slit:"#b44538",hair:"#1b1b1f",sk:"#f0c6a4",hs:"neat",acc:"beanie",hat:"#1e293b",hatCuff:"#2c3545",room:"PRINT",divisi:"Arsco",nama:"Koret · Content Creator",peran:"Content Creator: bikin konten carousel Instagram (maks 5 slide) sesuai contoh template dan brief."},
+ Kobri:{c:"#0d9488",pocket:"#0f766e",slit:"#0b5f56",hair:"#3d2817",sk:"#e8b896",hs:"neat",acc:"beanie",hat:"#d97706",hatCuff:"#b45309",room:"PRINT",divisi:"Arsco",nama:"Kobri · Content Brief",peran:"Content Brief: bikin ide pembahasan dan brief dialog untuk video reels."}
 };
 var PAL=["#5c6bc0","#26a69a","#ef6c00","#8d6e63","#ec407a","#7cb342","#29b6f6"];
 function hash(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
@@ -880,7 +883,7 @@ window.__AIO_NOTIF={
 /* ---- loop ---- */
 function emit(ev){listeners.forEach(function(f){try{f(ev,state)}catch(e){console.error(e)}})}
 /* v19: roster tetap konsisten walau Sheet belum punya baris agent (Itung/Iteng baru) + ruang kerja ikut META (Prop pindah ke Admin) */
-var WORKROOMS={ENGINEER:1,ADMIN:1,BOSS:1,INVESTMENT:1,LIBRARY:1,IT:1};
+var WORKROOMS={ENGINEER:1,ADMIN:1,BOSS:1,INVESTMENT:1,LIBRARY:1,IT:1,PRINT:1};
 function normAgents(list){var have={};
  list.forEach(function(a){have[a.id]=1;var m=META[a.id];if(!m||!m.room)return;var old=String(a.ruangan_kerja||'').toUpperCase();
   if(old!==m.room&&(!old||WORKROOMS[old])){a.ruangan_kerja=m.room;if(String(a.ruangan_sekarang||'').toUpperCase()===old||!a.ruangan_sekarang)a.ruangan_sekarang=m.room}});
@@ -899,7 +902,7 @@ function poll(){var seq=actSeq;API.get(function(s){if(actBusy||seq!==actSeq)retu
 $('btnStep').onclick=function(){$('btnStep').disabled=true;API.step(function(r){$('btnStep').disabled=false;if(r)toast('▶ '+esc(r),'#60a5fa');poll()})};
 $('btnReset').onclick=function(){API.reset(function(){toast('↺ Demo di-reset','#a78bfa');poll()})};
 /* ================= v17: CHAT "PERINTAH" (Kris -> bot), lampiran file & link ================= */
-var CHAT_BOTS=['Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Anna','Cio'];
+var CHAT_BOTS=['Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Koret','Kobri','Anna','Cio'];
 var CMAX_FILES=5,CMAX_FILE=10*1024*1024,CMAX_TOTAL=20*1024*1024;
 var CH={to:'Jon',open:false,att:[],server:'',hist:{},histAt:{},histBusy:{},sending:false};
 try{CH.to=localStorage.getItem('aio_chat_to')||'Jon'}catch(e){}
@@ -1110,7 +1113,7 @@ function hdrVar(){var h=document.querySelector('header');if(h)document.documentE
 hdrVar();window.addEventListener('resize',hdrVar);setTimeout(hdrVar,300);
 (function(){var v=null;try{v=localStorage.getItem('aio_chat_open')}catch(e){}if(v==='1')setTimeout(function(){openChat(true)},0);else{renderChatHead();renderAtt()}})();
 /* ================= v17: ARSIP (tugas yang sudah di-approve, khusus Arsco; Anna & Cio / Investment tidak masuk) ================= */
-var ARS_CATS=['Semua','Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng'];
+var ARS_CATS=['Semua','Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Koret','Kobri'];
 var ARS_EXCL={Anna:1,Cio:1};
 var arsCat='Semua';try{arsCat=localStorage.getItem('aio_arscat')||'Semua'}catch(e){}if(ARS_CATS.indexOf(arsCat)<0)arsCat='Semua';
 function arsAllowed(t){if(!t||!t.agent||ARS_EXCL[t.agent])return false;var a=agentById(t.agent);
@@ -1238,7 +1241,7 @@ var R3={
  INVESTMENT:{x0:10,x1:XN,z0:Z0,z1:-CZ,door:16.15,floor:'#dcefe2',line:'#cbe3d3',dot:'#2e9e5b'},
  IT:{x0:XN,x1:X1,z0:Z0,z1:-CZ,door:30.4,floor:'#e3e5ee',line:'#d0d4e1',dot:'#7c5cff'}, /* v19: ruang IT Iteng di bekas halaman timur laut */
  LIBRARY:{x0:-26,x1:-15,z0:CZ,z1:Z1,door:-24,floor:'#ecdcc2',line:'#dfcdb0',dot:'#3f7be0'},
- PRINT:{x0:-15,x1:-9,z0:CZ,z1:Z1,door:-12,floor:'#e7e7ea',line:'#d8d8dc',dot:'#3f7be0'},
+ PRINT:{x0:-15,x1:-9,z0:CZ,z1:Z1,door:-12,floor:'#f3ece4',line:'#e5dbd0',dot:'#e85d4a'},
  REVIEW:{x0:-9,x1:-1,z0:CZ,z1:Z1,door:-5,floor:'#f5e8cf',line:'#eadabb',dot:'#3f7be0'},
  LOBBY:{x0:-1,x1:7,z0:CZ,z1:Z1,door:3,floor:'#efe9df',line:'#d8ccb4',dot:'#4fa3e0',lobby:true},
  MEETING:{x0:7,x1:15,z0:CZ,z1:Z1,door:11,floor:'#dde6ee',line:'#cdd9e3',dot:'#9a94b0'},
@@ -1687,15 +1690,59 @@ tallPlant(-15.5,3.0,1);shelf(-15.05,11.3,3.8,-Math.PI/2,19);
 armSeat('LIBRARY',-16.2,6.6,-Math.PI/2,'#a8553a');sideTable(-16.2,5.5,'#8b5e3c','books');
 (function(){var x=-16.75,z=12.6;C(x,z,0.2,0.24,0,0.05,'#5a3a26');C(x,z,0.03,0.03,0.05,0.8,'#5a3a26',{seg:8});S(x,1.12,z,0.28,'#e3c565',{seg:24});obc(x,z,0.3,0.15,2)})();
 
-/* ===== PRINT ===== */
-(function(){var x=-12,z=12.6,g=grp(x,z,0);B(0,0,1.9,1.0,0,0.95,'#e8e8ee',{p:g,r:0.05});B(0,0.05,1.7,0.8,0.95,0.1,'#4a4d5a',{p:g,r:0.03});B(0,-0.3,1.4,0.3,0.98,0.06,'#d0d3db',{p:g});
- B(0.6,-0.51,0.35,0.04,0.7,0.2,'#2b2d36',{p:g});S(0.75,0.8,-0.535,0.025,'#39d98a',{p:g,mo:{e:'#39d98a',ei:1.2}});
- B(-0.3,-0.51,0.9,0.04,0.25,0.06,'#bfc3cc',{p:g});B(-0.3,-0.51,0.9,0.04,0.5,0.06,'#bfc3cc',{p:g});
- B(0,-0.62,1.1,0.24,0.95,0.03,'#ffffff',{p:g});ob(x-0.95,z-0.5,x+0.95,z+0.5,0.28,2)})();
-cabinet(-14.95,7.4,2.6,Math.PI/2,31);
-lowCab(-9.05,8.6,2.0,-Math.PI/2,{items:['box','plant']});
-(function(){var x=-9.55,z=5.2;B(x,z,0.45,0.35,0,0.62,'#4b4e5e',{r:0.03,ob:1,inf:0.2});B(x,z,0.4,0.3,0.62,0.05,'#2b2d36')})();
-tallPlant(-14.4,13.3,0.95);plant(-9.6,13.3,0.8);rug(-14.2,9.6,-9.8,11.6,'#d5d8de');
+/* ===== PRINT ===== v28: Ruang Content Creator — studio Koret & Kobri ===== */
+/* dua meja menghadap utara, lorong tengah x=-12 dari pintu z=2.2 tetap lapang */
+HOME.Koret=desk(-13.55,6.35,1.85,'Koret',2,['slides','doc']);
+HOME.Kobri=desk(-10.45,6.35,1.85,'Kobri',2,['doc','slides']);
+rug(-14.7,5.05,-9.3,7.15,'#e8d8cc');
+/* moodboard / storyboard di dinding barat, utara meja */
+var csT=canvasTex(1024,512,function(cx,w,h){
+ cx.fillStyle='#1f1a17';cx.fillRect(0,0,w,h);
+ cx.fillStyle='#f3ece4';cx.font='800 48px Inter,Segoe UI,sans-serif';cx.textAlign='left';cx.fillText('CONTENT STUDIO',36,64);
+ cx.fillStyle='#e85d4a';cx.fillRect(36,82,220,6);
+ cx.fillStyle='#cbbba0';cx.font='600 22px Inter,sans-serif';cx.fillText('Carousel  ·  Reels  ·  Brief',520,62);
+ /* kartu carousel IG */
+ var cols=['#e85d4a','#0d9488','#d97706','#38bdf8','#f2c94c'];
+ for(var i=0;i<5;i++){
+  var x=36+i*195,y=120,cw=180,ch=210;
+  cx.fillStyle='#fffdf9';roundRect(cx,x,y,cw,ch,16);cx.fill();
+  cx.fillStyle=cols[i];roundRect(cx,x,y,cw,88,16);cx.fill();
+  cx.fillStyle=cols[i];cx.fillRect(x,y+72,cw,16);
+  cx.fillStyle='#1f1a17';cx.font='800 28px Inter,sans-serif';cx.fillText('0'+(i+1),x+16,y+52);
+  cx.fillStyle='#5b5348';cx.font='600 18px Inter,sans-serif';
+  var cap=['Hook','Isi 1','Isi 2','Proof','CTA'][i];
+  cx.fillText(cap,x+16,y+128);
+  cx.fillStyle='#cbbba0';cx.font='500 15px Inter,sans-serif';
+  cx.fillText('slide IG',x+16,y+154);
+  for(var b=0;b<3;b++){cx.fillStyle='#efe7dc';cx.fillRect(x+16,y+172+b*10,cw-32-b*18,6)}
+ }
+ /* timeline reels */
+ cx.fillStyle='#2a2420';roundRect(cx,36,360,952,120,14);cx.fill();
+ cx.fillStyle='#e2d5be';cx.font='700 20px Inter,sans-serif';cx.fillText('REELS  ·  TIMELINE',52,392);
+ var segs=[['HOOK', '#e85d4a', 0.16],['BRIEF', '#0d9488', 0.28],['B-ROLL', '#d97706', 0.36],['CTA', '#38bdf8', 0.20]];
+ var tx=52,ty=420,tw=920;
+ segs.forEach(function(s){var sw=tw*s[2]-8;cx.fillStyle=s[1];roundRect(cx,tx,ty,sw,36,8);cx.fill();
+  cx.fillStyle='#fffdf9';cx.font='700 16px Inter,sans-serif';cx.textAlign='center';cx.fillText(s[0],tx+sw/2,ty+24);cx.textAlign='left';tx+=sw+8});
+ function roundRect(cx,x,y,w,h,r){cx.beginPath();cx.moveTo(x+r,y);cx.arcTo(x+w,y,x+w,y+h,r);cx.arcTo(x+w,y+h,x,y+h,r);cx.arcTo(x,y+h,x,y,r);cx.arcTo(x,y,x+w,y,r);cx.closePath()}
+});
+wallBoard(-14.92,1.62,8.7,Math.PI/2,3.0,1.5,csT,'#3a2f2a');
+/* ring light + tripod di sudut tenggara, tidak menutupi pintu atau meja */
+(function(){var x=-9.48,z=3.55,g=grp(x,z,-0.73); /* menghadap meja Koret/Kobri */
+ C(0,0,0.18,0.20,0,0.03,'#1c1d22',{p:g,seg:10});
+ C(0,0,0.022,0.022,0.03,1.42,'#1c1d22',{p:g,seg:8});
+ C(0,0,0.05,0.05,1.42,0.045,'#2a2c32',{p:g,seg:8});
+ var ring=M(geo('ringLg',function(){return new T.TorusGeometry(0.34,0.038,14,36)}),mat('#fff8f0',{r:0.32,e:'#fff3dd',ei:1.55}),0,1.58,0.04,g);
+ ring.rotation.x=-0.22;
+ var disc=M(geo('ringDisc',function(){return new T.CircleGeometry(0.28,28)}),mat('#fff5e6',{r:0.55,e:'#ffe9c4',ei:0.55,t:0.42}),0,1.58,0.04,g);
+ disc.rotation.x=-0.22;
+ obc(x,z,0.22,0.14,2)})();
+/* lounge di utara: sofa 2 dudukan + meja kecil + tanaman */
+sofaSeats('PRINT',-12.0,13.28,2.1,Math.PI,'#c4705c');
+sideTable(-13.55,13.28,null,'lamp');
+plant(-10.35,13.35,0.85);
+rug(-14.4,12.15,-9.6,13.85,'#ead9c8');
+floorLamp(-9.45,12.15);
+tallPlant(-14.45,11.55,0.9);
 
 /* ===== REVIEW ===== */
 rug(-7.6,5.4,-2.4,12.4,'#e6cfa6');
@@ -1971,7 +2018,7 @@ var SPOTS={
  BOSS:[sp(4.2,-9.2,PI,'sit'),sp(5.8,-9.2,PI,'sit'),sp(0.62,-7.27,PI/2,'sit',F),sp(0.62,-5.93,PI/2,'sit',F),sp(2.6,-4.0,PI),sp(7.4,-4.0,PI)],
  INVESTMENT:[sp(21.4,-7.0,PI/2,'sit'),sp(23.8,-7.0,-PI/2,'sit'),sp(22.6,-8.2,0,'sit'),sp(22.6,-5.8,PI,'sit'),sp(11.0,-7.55,PI/2,'sit',F),sp(11.0,-5.45,PI/2,'sit',F),sp(22.6,-12.9,PI)],
  LIBRARY:[sp(-24.4,11.6,PI/2,'sit'),sp(-22.0,11.6,-PI/2,'sit'),sp(-21.2,5.4,-PI/2),sp(-18.8,7.2,PI/2),sp(-24.7,5.0,-PI/2)],
- PRINT:[sp(-12.5,11.4,0),sp(-11.4,11.4,0),sp(-13.9,7.4,-PI/2),sp(-10.2,8.6,PI/2)],
+ PRINT:[sp(-9.48,3.55,-PI/2),sp(-14.35,8.7,-PI/2)],
  REVIEW:REVC.map(function(c){return sp(c[0],c[1],c[2],'sit')}).concat([sp(-7.4,7.4,PI/2),sp(-2.6,7.4,-PI/2),sp(-7.4,9.8,PI/2),sp(-2.6,9.8,-PI/2),sp(-5,5.7,0),sp(-3.6,5.7,-PI*0.15),sp(-3.0,12.6,PI)]),
  MEETING:MEET.map(function(c){return sp(c[0],c[1],c[2],'sit')}),
  CAFE:[],
@@ -1986,12 +2033,12 @@ CAFE_T.forEach(function(t){SPOTS.CAFE.push(sp(t[0]-1.15,t[1],PI/2,'sit',{cup:1})
 [5.4,7.0,8.6].forEach(function(z){SPOTS.CAFE.push(sp(9.55+LW,z,-PI/2,'stand',{cup:1}))});
 SPOTS.LEISURE=SPOTS.CAFE.concat(SPOTS.ROOFTOP);
 /* kursi santai per ruangan: armchair/sofa/kursi meja yang sudah ada + yang baru (LS). Dipakai agent yang sedang tidak ada kerjaan. */
-var LOUNGE={ENGINEER:[],ADMIN:[],BOSS:[],INVESTMENT:[],LIBRARY:[],IT:[]};
+var LOUNGE={ENGINEER:[],ADMIN:[],BOSS:[],INVESTMENT:[],LIBRARY:[],IT:[],PRINT:[]};
 (function(){var EX={ENGINEER:[[-24.9,-7.55],[-24.9,-5.45]],ADMIN:[],BOSS:[[0.62,-7.27],[0.62,-5.93]],INVESTMENT:[[11.0,-7.55],[11.0,-5.45]],LIBRARY:[[-24.4,11.6],[-22.0,11.6]]};
  Object.keys(EX).forEach(function(r){EX[r].forEach(function(c){var f=SPOTS[r].filter(function(q){return Math.abs(q.x-c[0])<0.02&&Math.abs(q.z-c[1])<0.02})[0];if(f){f.lounge=r;LOUNGE[r].push(f)}})});
  LS.forEach(function(q){var q2=sp(q[1],q[2],q[3],'sit',F);q2.lounge=q[0];SPOTS[q[0]].push(q2);LOUNGE[q[0]].push(q2)})})();
 Object.keys(HOME).forEach(function(id){var h=HOME[id];h.spot=sp(h.x,h.z,0,h.pose||'desk');h.spot.home=id;if(!h.pose)chair(h.x,h.z,0,id==='Jon'?'#2a2530':id==='Iteng'?'#4c1d95':'#3b3f4c',id==='Jon')});
-var HOMEROOM={Prop:'ADMIN',Itung:'ENGINEER',Iteng:'IT',Flow:'ENGINEER',Tridi:'ENGINEER',Pensi:'ENGINEER',Surja:'ADMIN',Puro:'ADMIN',Invo:'ADMIN',Jon:'BOSS',Anna:'INVESTMENT',Cio:'INVESTMENT',Arsip:'LIBRARY'};
+var HOMEROOM={Prop:'ADMIN',Itung:'ENGINEER',Iteng:'IT',Flow:'ENGINEER',Tridi:'ENGINEER',Pensi:'ENGINEER',Surja:'ADMIN',Puro:'ADMIN',Invo:'ADMIN',Jon:'BOSS',Anna:'INVESTMENT',Cio:'INVESTMENT',Arsip:'LIBRARY',Koret:'PRINT',Kobri:'PRINT'};
 function apOf(s){if(s.ap)return s.ap;var fx=Math.sin(s.yaw),fz=Math.cos(s.yaw),rx=fz,rz=-fx,c;
  if(s.pose==='stand'||s.pose==='counter')c=[[0,0]];
  else if(s.apMode==='front')c=[[fx*0.85,fz*0.85]];
@@ -2193,12 +2240,46 @@ function buildChibi(id,m){
  else if(acc==='cap'){var cm=mat('#7b8f1f',{r:0.6});var cd=sh(new T.Mesh(geo('dome2',function(){return new T.SphereGeometry(0.405,28,14,0,Math.PI*2,0,Math.PI/2)}),cm));cd.position.y=0.03;head.add(cd);
   var cb=sh(new T.Mesh(geo('cbrim',function(){return new T.CylinderGeometry(0.24,0.24,0.03,24,1,false,-Math.PI/2,Math.PI)}),mat('#5d6c17',{r:0.6})));cb.scale.set(1.15,1,1.25);cb.position.set(0,0.07,0.3);cb.rotation.x=0.12;head.add(cb);
   var bt=new T.Mesh(geo('cbt',function(){return new T.SphereGeometry(0.035,8,6)}),cm);bt.position.y=0.43;head.add(bt);P.top=1.66}
+ else if(acc==='beanie'){ /* v28: kupluk + hoodie (Koret & Kobri), geometri sama dengan preview v2 */
+  var bnC=m.hat||'#1e293b',cfC=m.hatCuff||m.hatBrim||'#2c3545';
+  var bnM=mat(bnC,{r:0.74}),cfM=mat(cfC,{r:0.7});
+  var bnG=new T.Group();bnG.position.set(0,0.05,-0.008);head.add(bnG);
+  var dome=sh(new T.Mesh(geo('beanieDome',function(){return new T.SphereGeometry(0.416,32,20,0,Math.PI*2,0,Math.PI/2)}),bnM));
+  dome.scale.set(1.05,1.16,1.06);dome.position.set(0,0.012,0);dome.rotation.x=-0.04;bnG.add(dome);
+  var tip=sh(new T.Mesh(geo('beanieTip',function(){return new T.SphereGeometry(0.10,16,12)}),bnM));
+  tip.scale.set(1.28,0.58,1.22);tip.position.set(0,0.455,-0.01);bnG.add(tip);
+  var cuff=sh(new T.Mesh(geo('beanieCuff',function(){return new T.TorusGeometry(0.422,0.058,16,40)}),cfM));
+  cuff.rotation.x=Math.PI/2;cuff.position.set(0,0.078,0.006);bnG.add(cuff);
+  [ -0.018, 0.018 ].forEach(function(dy,i){var rib=new T.Mesh(geo('beanieRib'+i,function(){return new T.TorusGeometry(0.455,0.009,8,36)}),mat(bnC,{r:0.72}));rib.rotation.x=Math.PI/2;rib.position.set(0,0.078+dy,0.006);bnG.add(rib)});
+  P.top=1.70;
+  var pkC=m.pocket||'#c94d3d';
+  var pocket=sh(new T.Mesh(rbox(0.30,0.155,0.05,0.03),mat(pkC,{r:0.62})));pocket.position.set(0,0.575,0.175);body.add(pocket);
+  var slit=new T.Mesh(rbox(0.012,0.10,0.01,0.004),mat(m.slit||pkC,{r:0.6}));slit.position.set(0,0.575,0.202);body.add(slit);
+  var cordM=mat('#f3eee6',{r:0.55});
+  [-1,1].forEach(function(s){
+   var cord=new T.Mesh(geo('hcord',function(){return new T.CylinderGeometry(0.011,0.011,0.16,8)}),cordM);
+   cord.position.set(0.055*s,0.80,0.215);cord.rotation.set(0.25,0,0.08*s);body.add(cord);
+   var ag=new T.Mesh(geo('haglet',function(){return new T.CylinderGeometry(0.014,0.013,0.032,8)}),mat('#e8e2d6',{r:0.45,m:0.08}));
+   ag.position.set(0.062*s,0.715,0.235);ag.rotation.set(0.25,0,0.08*s);body.add(ag);
+  });
+ }
  else if(acc==='visor'){var vb=new T.Mesh(geo('vband',function(){return new T.TorusGeometry(0.385,0.03,8,36)}),mat('#3a8f4f',{r:0.5}));vb.rotation.x=Math.PI/2;vb.position.y=0.14;head.add(vb);
   var vbr=sh(new T.Mesh(geo('vbrim',function(){return new T.CylinderGeometry(0.52,0.52,0.025,28,1,false,-Math.PI/2,Math.PI)}),mat('#3a8f4f',{r:0.4})));vbr.scale.set(0.72,1,1);vbr.position.set(0,0.15,0);vbr.rotation.x=0.1;head.add(vbr)}
  else if(acc==='glasses'){glasses('#333333');var pen=new T.Group();pen.position.set(0.37,0.12,0.04);pen.rotation.set(0.4,0,0.45);head.add(pen);pen.add(new T.Mesh(geo('pen',function(){return new T.CylinderGeometry(0.02,0.02,0.3,8)}),mat('#c0504d')));var pt=new T.Mesh(geo('pent',function(){return new T.ConeGeometry(0.02,0.06,8)}),mat('#f0c9a8'));pt.position.y=-0.18;pt.rotation.x=Math.PI;pen.add(pt)}
  else if(acc==='goldglasses'){glasses('#b8860b')}
  else if(acc==='purpleglasses'){glasses('#a648b0')}
  else if(acc==='shades'){glasses('#111318',true);var bw=mat(m.bow||'#f2c94c',{r:0.4});[-1,1].forEach(function(s){var w2=new T.Mesh(geo('bow',function(){return new T.ConeGeometry(0.06,0.11,4)}),bw);w2.rotation.z=s*Math.PI/2;w2.position.set(0.055*s,0.9,0.19);body.add(w2)});var kn=new T.Mesh(geo('bk',function(){return new T.SphereGeometry(0.03,8,6)}),bw);kn.position.set(0,0.9,0.2);body.add(kn)}
+ if(acc==='beanie'){
+  /* rambut di dekat telinga & tengkuk, tidak di pipi — sama dengan preview v2 */
+  [-1,1].forEach(function(s){
+   var t1=sh(new T.Mesh(geo('beaniePeekT',function(){return new T.SphereGeometry(0.042,12,10)}),hairM));
+   t1.position.set(0.352*s,0.01,0.00);t1.scale.set(0.42,1.05,0.75);head.add(t1);
+   var t2=sh(new T.Mesh(geo('beaniePeekT2',function(){return new T.SphereGeometry(0.042,12,10)}),hairM));
+   t2.position.set(0.342*s,0.00,-0.16);t2.scale.set(0.5,1.05,0.7);head.add(t2);
+  });
+  var np=sh(new T.Mesh(geo('beaniePeekN',function(){return new T.SphereGeometry(0.058,14,12)}),hairM));
+  np.position.set(0,0.015,-0.325);np.scale.set(1.45,0.72,0.45);head.add(np);
+ }
  if(hs==='bun')P.top=1.72;if(hs==='spiky'&&P.top<1.64)P.top=1.64;
  var cupG=new T.Group();cupG.add(new T.Mesh(geo('cup',function(){return new T.CylinderGeometry(0.06,0.05,0.12,12)}),mat('#ffffff',{r:0.4})));var cof=new T.Mesh(geo('cof',function(){return new T.CircleGeometry(0.052,12)}),mat('#6b4a35'));cof.rotation.x=-Math.PI/2;cof.position.y=0.061;cupG.add(cof);
  cupG.position.set(0,-0.04,0.08);cupG.visible=false;P.handR.add(cupG);P.cup=cupG;
@@ -2219,7 +2300,7 @@ function buildChibi(id,m){
 /* ---------- agents ---------- */
 var AG={},HITS=[],seq=0;
 /* aturan posisi: Bekerja/Revisi -> meja kerja di ruangannya; ada hasil "done" -> wajib ke Review/Approval; Idle/Selesai -> kursi santai di ruangannya sendiri (LOUNGE); tanpa ruangan sendiri -> Cafe/Taman (LEISURE) */
-function roomOf(row){var r=row.ruangan_sekarang;if(r==='MUSHOLA')r='ROOFTOP';if(r==='WEEKLY'||r==='WEEKLY_REPORT')r='MEETING';var dr=R3[r]?r:'CAFE';
+function roomOf(row){var r=row.ruangan_sekarang;if(r==='MUSHOLA')r='ROOFTOP';if(r==='WEEKLY'||r==='WEEKLY_REPORT')r='MEETING';if(r==='CONTENT'||r==='CREATIVE'||r==='CONTENT_CREATOR')r='PRINT';var dr=R3[r]?r:'CAFE';
  /* lagi kerja tapi kolom ruangan_sekarang masih tersisa Cafe/Taman (data lama) -> tetap ke meja di ruangan sendiri */
  if((row.status==='Bekerja'||row.status==='Revisi'||row.status==='Serah-terima')&&(dr==='CAFE'||dr==='ROOFTOP')&&HOMEROOM[row.id])dr=HOMEROOM[row.id];
  if(row.status==='Bekerja'||row.status==='Revisi')return dr;var dt=AIO.doneTaskFor(row.id);if(dt)return AIO.isWeeklyReport(dt)?'MEETING':'REVIEW';
@@ -2301,7 +2382,7 @@ function rng(r){return r[0]+Math.random()*(r[1]-r[0])}
 function facePt(x,z,tx,tz){return Math.atan2(tx-x,tz-z)}
 function roomAt(x,z){for(var i=0;i<ROOM_IDS.length;i++){var r=R3[ROOM_IDS[i]];if(x>=r.x0&&x<=r.x1&&z>=r.z0&&z<=r.z1)return ROOM_IDS[i]}return null}
 var COFFEE_SPOTS=SPOTS.CAFE.filter(function(q){return q.pose==='stand'});            /* depan meja bar / mesin kopi */
-var PAPER_SPOTS=[SPOTS.PRINT[0],SPOTS.PRINT[1],SPOTS.PRINT[2],SPOTS.LIBRARY[2],SPOTS.LIBRARY[3]]; /* printer, lemari arsip, rak Library */
+var PAPER_SPOTS=[SPOTS.LIBRARY[2],SPOTS.LIBRARY[3]]; /* v28: rak Library saja; studio Content bukan lagi printer */
 var GARDEN_WALK=[sp(19.6,8.0,0.6),sp(17.5,10.0,-2.2),sp(21.0,7.4,2.4),sp(20.4,3.4,-0.4)];
 var WATER_SPOTS=[sp(16.6,6.6,-PI/2),sp(24.2,6.0,PI/2),sp(16.6,8.4,facePt(16.6,8.4,15.6,8.0)),sp(24.45,10.25,facePt(24.45,10.25,24.9,11.0)),sp(21.9,3.6,facePt(21.9,3.6,23.0,3.05))];
 GARDEN_WALK.concat(WATER_SPOTS).forEach(function(q){q.x+=LW}); /* v14: taman digeser LW */
@@ -2617,7 +2698,7 @@ function go(f,instant){if(instant){tween=null;controls.target.copy(f.target);cam
 controls.addEventListener('start',function(){tween=null;curView=null;setRoomBtn(null)});
 function ease(x){return x<0.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
 var nav=document.getElementById('rooms');
-var SHORT={ENGINEER:'Engineer',ADMIN:'Admin',BOSS:'Boss',INVESTMENT:'Investment',IT:'IT',LIBRARY:'Library',PRINT:'Print',REVIEW:'Review',LOBBY:'Lobby',MEETING:'Weekly Report',CAFE:'Cafe',ROOFTOP:'Taman'};
+var SHORT={ENGINEER:'Engineer',ADMIN:'Admin',BOSS:'Boss',INVESTMENT:'Investment',IT:'IT',LIBRARY:'Library',PRINT:'Content',REVIEW:'Review',LOBBY:'Lobby',MEETING:'Weekly Report',CAFE:'Cafe',ROOFTOP:'Taman'};
 [['ALL','Semua']].concat(ROOM_IDS.map(function(k){return [k,SHORT[k]]})).forEach(function(b){var e=document.createElement('button');e.textContent=b[1];e.dataset.k=b[0];e.onclick=function(){if(b[0]==='ALL')viewAll();else focusRoom(b[0]);setRoomBtn(b[0])};nav.appendChild(e)});
 function setRoomBtn(k){nav.querySelectorAll('button').forEach(function(e){e.classList.toggle('on',e.dataset.k===k)})}
 setRoomBtn('ALL');
