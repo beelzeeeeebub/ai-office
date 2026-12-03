@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" href="data:,">
 <title>AI Office · Arsco × Investment</title>
-<!-- v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
+<!-- v30: tombol ⏸ Pending + kolom Pending (umur pending) · v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
 <style>
 :root{--glass:rgba(22,26,40,.78);--line:rgba(255,255,255,.10);--txt:#eef1f8;--mut:#9aa3b8;
 --idle:#9aa0a6;--work:#22c55e;--wait:#f2a900;--hand:#9b51e0;--done:#27ae60;--pw:350px}
@@ -144,6 +144,10 @@ a.linkbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border
 .actbox .btn{color:#fff;font-size:13.5px;padding:10px 14px;box-shadow:none}
 .btn.appr{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:rgba(134,239,172,.5)}
 .btn.revb{background:linear-gradient(135deg,#ea580c,#fb923c);border-color:rgba(253,186,116,.5)}
+.btn.pendb{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:rgba(196,181,253,.5)}
+.pendage{color:#c4b5fd;font-weight:700}
+.note.pend{background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.4);color:var(--txt)}
+#pendN{background:rgba(139,92,246,.28);color:#ddd6fe}
 .kov{position:fixed;inset:0;z-index:80;background:rgba(5,8,16,.6);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
 .kov.on{display:flex;animation:fade .2s}
 .kbox{width:min(380px,100%);background:linear-gradient(180deg,rgba(30,34,50,.99),rgba(20,23,35,.99));border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px;box-shadow:0 30px 80px rgba(0,0,0,.55)}
@@ -312,6 +316,8 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
   <div class="card"><div class="stats" id="stats"></div></div>
   <div class="card" data-card="review"><h3>Antrean Review <span class="n" id="revN">0</span></h3><div id="review"></div>
     <div class="note">Khusus kerjaan daily / ad-hoc. Klik tugas → lihat hasil → <b>✓ Approve</b> atau <b>↻ Revisi</b> langsung di sini.</div></div>
+  <div class="card" data-card="pending"><h3>⏸ Pending <span class="n" id="pendN">0</span></h3><div id="pending"></div>
+    <div class="note">Hasil yang sudah selesai tapi belum kamu putuskan. Bot-nya sudah bebas dikasih tugas baru. Klik tugas → <b>✓ Approve</b> atau <b>↻ Revisi</b> kapan saja.</div></div>
   <div class="card" data-card="weekly"><h3>📊 Weekly Report <span class="n" id="wkN">0</span></h3><div id="weekly"></div>
     <div class="note">Report mingguan (mis. Anna &amp; Cio) otomatis masuk ke ruang <b>Weekly Report</b>. Klik untuk lihat chart &amp; <b>✓ Approve</b> / <b>↻ Revisi</b>.</div></div>
   <div class="card" data-card="tasks"><h3>Tugas <span class="n" id="taskN">0</span></h3><div id="tasks"></div></div>
@@ -375,7 +381,7 @@ var META={
 var PAL=["#5c6bc0","#26a69a","#ef6c00","#8d6e63","#ec407a","#7cb342","#29b6f6"];
 function hash(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
 function meta(id){return META[id]||{c:PAL[hash(id)%PAL.length],hair:"#3a2a1c",sk:"#e8b896",hs:"short",acc:"",peran:"—",unknown:true}}
-var STC={"Idle":"var(--idle)","Bekerja":"var(--work)","Menunggu approve":"var(--wait)","Serah-terima":"var(--hand)","Selesai":"var(--done)","Revisi":"#fb923c"};
+var STC={"Idle":"var(--idle)","Bekerja":"var(--work)","Menunggu approve":"var(--wait)","Serah-terima":"var(--hand)","Selesai":"var(--done)","Revisi":"#fb923c","Pending":"#a78bfa"};
 var state=null,filter="Semua",lastActKey=null,first=true,listeners=[];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -394,6 +400,12 @@ var DONE_MAX_H=24; /* hasil Selesai (tanpa approve) yang lebih lama dari ini tid
 function ageH(t){var d=String(t.diperbarui||''),m=d.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return 0;
  var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-7,+m[5]),now=Date.now();if(state&&state.serverTime){var n=String(state.serverTime).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(n)now=Date.UTC(+n[1],+n[2]-1,+n[3],+n[4]-7,+n[5])}
  return (now-ts)/3600e3}
+/* v30: Pending. Waktu pending disimpan di tahap ("Pending sejak yyyy-MM-dd HH:mm · ditunda Kris"); cadangan: diperbarui. */
+function pendingSince(t){var m=String(t&&t.tahap||'').match(/sejak\s+(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})/);return m?m[1]:String(t&&t.diperbarui||'')}
+function hoursSince(str){var m=String(str||'').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(!m)return 0;
+ var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-7,+m[5]),now=Date.now();if(state&&state.serverTime){var n=String(state.serverTime).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(n)now=Date.UTC(+n[1],+n[2]-1,+n[3],+n[4]-7,+n[5])}
+ return Math.max(0,(now-ts)/3600e3)}
+function pendingAge(t){var h=hoursSince(pendingSince(t));return h<1?'pending <1 jam':h<24?'pending '+Math.floor(h)+' jam':'pending '+Math.floor(h/24)+' hari'}
 function isWeeklyReport(t){
  if(!t)return false;
  var s=[t.tipe_hasil,t.judul,t.alur,t.tahap].join(" ");
@@ -478,6 +490,7 @@ var API={
   if(window.PREVIEW&&window.PREVIEW[fn]){setTimeout(function(){try{var pr=window.PREVIEW[fn].apply(null,args);if(pr&&typeof pr==='object')ok(pr.msg,pr);else ok(pr,{ok:true,msg:pr})}catch(e){fail(e)}},300);return}
   if(fn==='approveTask')return apiPostJson({action:'approve',task_id:args[0]},ok,fail);
   if(fn==='reviseTask')return apiPostJson({action:'revise',task_id:args[0],note:args[1]},ok,fail);
+  if(fn==='pendingTask')return apiPostJson({action:'pending',task_id:args[0]},ok,fail);
   if(fn==='logObrolan')return apiPostJson({action:'obrolan',dari:args[0],ke:args[1],task_id:args[2],ringkas:args[3],isi:args[4]},ok,fail);
   fail(new Error('aksi tidak dikenal: '+fn));
  }
@@ -499,9 +512,12 @@ function renderSide(){
  var wk=allWait.filter(isWeeklyReport),rev=allWait.filter(function(t){return !isWeeklyReport(t)});
  $('revN').textContent=rev.length;
  $('review').innerHTML=rev.length?rev.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="flex:1;min-width:0"><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(t.alur)+' · '+esc(fmtTime(t.diperbarui))+'</div>'+thumbStrip(t)+'</div></div>'}).join(''):'<div class="empty">Belum ada tugas daily yang menunggu approve.</div>';
+ var pend=state.tasks.filter(function(t){return t.status==="Pending"}).sort(function(a,b){return String(pendingSince(a)).localeCompare(String(pendingSince(b)))});
+ $('pendN').textContent=pend.length;
+ $('pending').innerHTML=pend.length?pend.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="flex:1;min-width:0"><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(t.alur)+' · <span class="pendage">'+esc(pendingAge(t))+'</span></div>'+thumbStrip(t)+'</div></div>'}).join(''):'<div class="empty">Tidak ada tugas pending.</div>';
  $('wkN').textContent=wk.length;
  $('weekly').innerHTML=wk.length?wk.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(fmtTime(t.diperbarui))+'</div></div></div>'}).join(''):'<div class="empty">Belum ada weekly report yang menunggu approve.</div>';
- var order={"Menunggu approve":0,"Revisi":1,"Bekerja":1,"Serah-terima":2,"Selesai":3};
+ var order={"Menunggu approve":0,"Pending":1,"Revisi":1,"Bekerja":1,"Serah-terima":2,"Selesai":3};
  var ts=state.tasks.filter(function(t){return filter==="Semua"||divOf(t.agent)===filter}).slice().sort(function(a,b){var oa=a.status in order?order[a.status]:9,ob=b.status in order?order[b.status]:9;return (oa-ob)||String(b.diperbarui).localeCompare(String(a.diperbarui))});
  $('taskN').textContent=ts.length;
  $('tasks').innerHTML=ts.length?ts.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="min-width:0"><div class="t">'+esc(t.judul)+pill(t.status)+'</div><div class="m">'+esc(t.tahap)+'</div></div></div>'}).join(''):'<div class="empty">Belum ada tugas.</div>';
@@ -672,6 +688,7 @@ function openTask(tid){
  var head=mini(t.agent,t.status).replace('class="mini"','class="mini big"')+'<div style="min-width:0"><h2>'+esc(t.judul)+(isWk?'<span class="wkbadge">📊 Weekly Report</span>':'')+'</h2><div style="color:var(--mut);font-size:12.5px">'+esc(t.task_id)+' · Alur '+esc(t.alur)+'</div></div>';
  var body='<div class="grid2">'+kv('Dikerjakan',' <span data-ag="'+esc(t.agent)+'" style="cursor:pointer;text-decoration:underline">'+esc(t.agent)+'</span>')+kv('Status',pill(t.status).replace('margin-left:4px',''))+kv('Tahap',esc(t.tahap||'—'))+kv('Dibuat / diperbarui',esc(fmtTime(t.dibuat))+' → '+esc(fmtTime(t.diperbarui))+' WIB')+'</div>';
  if(t.status==="Menunggu approve")body+='<div class="note" style="margin-bottom:12px">Menunggu approve Kris. '+(canAct?'Tombol <b>✓ Approve</b> / <b>↻ Revisi</b> ada di bawah hasil.':'Approve lewat chat ke Jon atau ke '+esc(t.agent)+'.')+'</div>';
+ if(t.status==="Pending")body+='<div class="note pend" style="margin-bottom:12px">⏸ <b>'+esc(pendingAge(t))+'</b> · sejak '+esc(fmtTime(pendingSince(t)))+' WIB. Hasil ini sudah selesai dan tersimpan; '+esc(t.agent||'bot')+' sudah bebas dikasih tugas baru. '+(canAct?'Putuskan kapan saja lewat <b>✓ Approve</b> atau <b>↻ Revisi</b> di bawah hasil.':'Approve lewat chat ke Jon atau ke '+esc(t.agent)+'.')+'</div>';
  if(t.status==="Revisi"){var wo=wakeOn(t.agent),wk=WAKE[t.task_id],ws=wk?wk.status:(wo===true?'ok':wo===false?'none':'');
   var destLbl=isWk?'ruang Weekly Report':'Review';
   body+='<div class="note rev" style="margin-bottom:12px"><b>↻ Revisi diproses '+esc(t.agent||'bot')+'.</b> '+(ws==='ok'?'⚡ '+esc(t.agent)+' sudah dibangunkan otomatis, hasil revisi akan kembali ke '+destLbl+'.':ws==='none'||ws==='fail'?'⚠ '+esc(t.agent)+' belum tersambung otomatis (webhook). Chat '+esc(t.agent)+' atau Jon supaya langsung dikerjakan.':'Hasil revisi akan kembali ke '+destLbl+'.')
@@ -691,9 +708,10 @@ function openTask(tid){
  else if(!t.link_file&&!t.data_chart&&!grid.length)body+='<div class="empty">Belum ada preview untuk tugas ini.</div>';
  if(canAct)body+='<div class="actbox" data-act="'+esc(t.task_id)+'"><div class="sec" style="margin-top:0">Keputusan Kris</div>'
   +'<button class="btn appr" data-do="approve">✓ Approve</button>'
+  +(t.status==='Menunggu approve'?'<button class="btn pendb" data-do="pending" title="Simpan dulu tanpa memutuskan. Bot langsung bebas dikasih tugas baru, tidak ada notifikasi ke bot.">⏸ Pending</button>':'')
   +'<textarea id="revNote" rows="3" placeholder="Tulis catatan revisi untuk '+esc(t.agent)+'… (misal: harga baris 2 dicek lagi, tambah grafik 1 bulan)"></textarea>'
   +'<button class="btn revb" data-do="revise">↻ Kirim revisi</button>'
-  +'<div class="m" style="margin-top:6px">Approve → '+esc(t.agent)+' santai lagi & Jon lanjut simpan file. Revisi → '+esc(t.agent)+' langsung balik ke mejanya untuk kerja lagi.'+(wakeOn(t.agent)===false?' <span style="color:#fb923c">('+esc(t.agent)+' belum tersambung otomatis — setelah kirim, chat '+esc(t.agent)+' juga.)</span>':wakeOn(t.agent)===true?' <span style="color:#34d399">⚡ otomatis</span>':'')+'</div></div>';
+  +'<div class="m" style="margin-top:6px">Approve → '+esc(t.agent)+' santai lagi & file diarsipkan.'+(t.status==='Menunggu approve'?' Pending → disimpan di kolom Pending, '+esc(t.agent)+' bebas dikasih tugas baru (tanpa notifikasi ke bot).':'')+' Revisi → '+esc(t.agent)+' langsung balik ke mejanya untuk kerja lagi.'+(wakeOn(t.agent)===false?' <span style="color:#fb923c">('+esc(t.agent)+' belum tersambung otomatis — setelah kirim, chat '+esc(t.agent)+' juga.)</span>':wakeOn(t.agent)===true?' <span style="color:#34d399">⚡ otomatis</span>':'')+'</div></div>';
  openModal(head,body,gallery);
  emit('seen');
 }
@@ -751,6 +769,7 @@ function bindActions(){
  var box=$('modal').querySelector('[data-act]');if(!box)return;var tid=box.getAttribute('data-act');
  box.querySelectorAll('[data-do]').forEach(function(b){b.onclick=function(){
   if(b.getAttribute('data-do')==='approve')doApprove(tid);
+  else if(b.getAttribute('data-do')==='pending')doPending(tid);
   else{var n=($('revNote').value||'').trim();if(!n){toast('Tulis dulu catatan revisinya ya.','#fb923c');$('revNote').focus();return}doRevise(tid,n)}
  }});
 }
@@ -786,6 +805,15 @@ function doApprove(tid){
  optimistic(tid,{status:'Selesai',tahap:'Di-approve Kris (web)',diperbarui:nowStr(),jon_todo:'APPROVE'},a&&(!a.tugas_aktif||a.tugas_aktif.indexOf(tid)>=0||a.status==='Menunggu approve'||a.status==='Idle')?{status:'Idle',ruangan_sekarang:'CAFE',tugas_aktif:''}:null);
  toast('✓ Approve <b>'+esc(tid)+'</b> dikirim…','#34d399');
  runAct('approveTask',[tid],'Approve tersimpan','#34d399');
+}
+function doPending(tid){
+ if(!(window.PREVIEW)&&!getKey())return ensureKey(function(){doPending(tid)});
+ var t=localTask(tid);if(!t||t.status!=='Menunggu approve')return;var a=agentById(t.agent);
+ var other=state.tasks.some(function(x){return x.agent===t.agent&&x.task_id!==tid&&x.status==='Menunggu approve'});
+ closeModal();
+ optimistic(tid,{status:'Pending',tahap:'Pending sejak '+nowStr()+' · ditunda Kris',diperbarui:nowStr(),jon_todo:''},a&&!other&&(!a.tugas_aktif||a.tugas_aktif.indexOf(tid)>=0||a.status==='Menunggu approve'||a.status==='Idle')?{status:'Idle',ruangan_sekarang:'CAFE',tugas_aktif:''}:null);
+ toast('⏸ <b>'+esc(tid)+'</b> dipindah ke Pending'+(t.agent?', '+esc(t.agent)+' bebas dikasih tugas baru':'')+'…','#a78bfa');
+ runAct('pendingTask',[tid],'Pending tersimpan','#a78bfa');
 }
 function doRevise(tid,note){
  if(!(window.PREVIEW)&&!getKey())return ensureKey(function(){doRevise(tid,note)});
@@ -1237,7 +1265,7 @@ $('arsQ').addEventListener('input',function(){if(state)renderArsip()});
 listeners.push(function(ev){if(ev==='state')renderArsip()});
 poll();var lastPoll=Date.now();setInterval(function(){var gap=document.hidden&&Date.now()>burstUntil?30000:5000;if(Date.now()-lastPoll>=gap-200){lastPoll=Date.now();poll()}},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){lastPoll=Date.now();poll()}});
-return {meta:meta,roomName:roomName,doneTaskFor:doneTaskFor,isWeeklyReport:isWeeklyReport,openTask:openTask,openAgent:openAgent,openThreadRow:openThreadRow,takeTalks:takeTalks,driveId:driveId,imgSrc:imgSrc,taskImages:taskImages,on:function(f){listeners.push(f);if(state)f('state',state)},get state(){return state},esc:esc,toast:toast};
+return {meta:meta,roomName:roomName,doneTaskFor:doneTaskFor,isWeeklyReport:isWeeklyReport,openTask:openTask,openAgent:openAgent,openThreadRow:openThreadRow,takeTalks:takeTalks,driveId:driveId,imgSrc:imgSrc,taskImages:taskImages,pendingAge:pendingAge,pendingSince:pendingSince,on:function(f){listeners.push(f);if(state)f('state',state)},get state(){return state},esc:esc,toast:toast};
 })();
 </script>
 <script>
@@ -1605,7 +1633,7 @@ rug(2.0,-13.0,8.0,-8.1,'#bcaee6');
  B(x-1.1,z-0.1,0.32,0.22,0.85,0.06,'#c9a227',{r:0.02});potPlant(x-1.2,0.85,z+0.3,0.6);
  HOME.Jon={x:x,z:z-d/2-0.2}})();
 function drawKanban(cx,w,h,st){cx.fillStyle='#fbfbfd';cx.fillRect(0,0,w,h);var cols=['To Do','Proses','Review','Selesai'],cw=w/4;
- var by={0:[],1:[],2:[],3:[]},map={'Bekerja':1,'Revisi':1,'Serah-terima':1,'Menunggu approve':2,'Selesai':3};
+ var by={0:[],1:[],2:[],3:[]},map={'Bekerja':1,'Revisi':1,'Serah-terima':1,'Menunggu approve':2,'Pending':2,'Selesai':3};
  if(st&&st.tasks)st.tasks.forEach(function(t){by[map[t.status]!=null?map[t.status]:0].push(t)});
  cols.forEach(function(n,i){cx.textAlign='center';cx.textBaseline='middle';cx.font='800 22px Inter,sans-serif';cx.fillStyle='#333';cx.fillText(n,i*cw+cw/2,24);if(i){cx.fillStyle='#ddd';cx.fillRect(i*cw,6,2,h-12)}
   by[i].slice(-5).forEach(function(t,j){cx.fillStyle=AIO.meta(t.agent).c;rr(cx,i*cw+8,48+j*48,cw-16,40,7);cx.fill();cx.fillStyle='#fff';cx.font='700 15px Inter,sans-serif';cx.textAlign='left';cx.fillText(String(t.agent+' · '+(t.judul||'')).slice(0,17),i*cw+16,68+j*48)})})}
