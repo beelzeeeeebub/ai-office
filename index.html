@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" href="data:,">
 <title>AI Office · Arsco × Investment</title>
-<!-- v30: tombol ⏸ Pending + kolom Pending (umur pending) · v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
+<!-- v31: member baru Cabar · Purchasing (Ruang Engineer) · v30: tombol ⏸ Pending + kolom Pending (umur pending) · v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
 <style>
 :root{--glass:rgba(22,26,40,.78);--line:rgba(255,255,255,.10);--txt:#eef1f8;--mut:#9aa3b8;
 --idle:#9aa0a6;--work:#22c55e;--wait:#f2a900;--hand:#9b51e0;--done:#27ae60;--pw:350px}
@@ -368,6 +368,7 @@ var META={
  Flow:{c:"#10b981",hair:"#1b1b1f",sk:"#e8b896",hs:"bob",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Diagram alur / proses (misal flow STP) untuk proposal."},
  Tridi:{c:"#f97316",hair:"#1b1b1f",sk:"#d9a47a",hs:"spiky",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Model & visual 3D untuk proposal atau presentasi."},
  Pensi:{c:"#ec4899",hair:"#9a6536",sk:"#f0c4a0",hs:"sepundak",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",peran:"Deck presentasi (slides) dari proposal."},
+ Cabar:{c:"#84cc16",hair:"#4a2e19",sk:"#e0b08a",hs:"neat",acc:"hardhat",hat:"#f8fafc",hatBrim:"#b6c3d1",hatRidge:"#e8eef4",hatEdge:"#8fa0b5",room:"ENGINEER",divisi:"Arsco",nama:"Cabar · Purchasing",peran:"Purchasing: cari harga barang/material dan bikin perhitungan harga (HPP, penawaran) sesuai file yang diberikan, untuk proposal."},
  Surja:{c:"#eab308",hair:"#1b1b1f",sk:"#c98a5c",hs:"kribo",acc:"",room:"ADMIN",peran:"Surat Jalan PDF. Alur C: Surja lalu Invo."},
  Puro:{c:"#ef4444",hair:"#3d2817",sk:"#e8b48a",hs:"neat",acc:"",room:"ADMIN",peran:"Purchase Order PDF. Alur B."},
  Invo:{c:"#22c55e",hair:"#4a2e19",sk:"#dca070",hs:"sepundak",acc:"",room:"ADMIN",peran:"Invoice / tagihan PDF dari data PO & Surat Jalan."},
@@ -999,7 +1000,7 @@ function poll(){var seq=actSeq;API.get(function(s){if(actBusy||seq!==actSeq)retu
 $('btnStep').onclick=function(){$('btnStep').disabled=true;API.step(function(r){$('btnStep').disabled=false;if(r)toast('▶ '+esc(r),'#60a5fa');poll()})};
 $('btnReset').onclick=function(){API.reset(function(){toast('↺ Demo di-reset','#a78bfa');poll()})};
 /* ================= v17: CHAT "PERINTAH" (Kris -> bot), lampiran file & link ================= */
-var CHAT_BOTS=['Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Koret','Kobri','Anna','Cio'];
+var CHAT_BOTS=['Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Cabar','Iteng','Koret','Kobri','Anna','Cio'];
 var CMAX_FILES=5,CMAX_FILE=10*1024*1024,CMAX_TOTAL=20*1024*1024;
 var CH={to:'Jon',open:false,att:[],server:'',hist:{},histAt:{},histBusy:{},sending:false};
 try{CH.to=localStorage.getItem('aio_chat_to')||'Jon'}catch(e){}
@@ -1235,7 +1236,7 @@ function hdrVar(){var h=document.querySelector('header');if(h)document.documentE
 hdrVar();window.addEventListener('resize',hdrVar);setTimeout(hdrVar,300);
 (function(){var v=null;try{v=localStorage.getItem('aio_chat_open')}catch(e){}if(v==='1')setTimeout(function(){openChat(true)},0);else{renderChatHead();renderAtt()}})();
 /* ================= v17: ARSIP (tugas yang sudah di-approve, khusus Arsco; Anna & Cio / Investment tidak masuk) ================= */
-var ARS_CATS=['Semua','Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Iteng','Koret','Kobri'];
+var ARS_CATS=['Semua','Jon','Prop','Itung','Puro','Invo','Surja','Pensi','Flow','Arsip','Tridi','Cabar','Iteng','Koret','Kobri'];
 var ARS_EXCL={Anna:1,Cio:1};
 var arsCat='Semua';try{arsCat=localStorage.getItem('aio_arscat')||'Semua'}catch(e){}if(ARS_CATS.indexOf(arsCat)<0)arsCat='Semua';
 function arsAllowed(t){if(!t||!t.agent||ARS_EXCL[t.agent])return false;var a=agentById(t.agent);
@@ -1594,6 +1595,7 @@ HOME.Itung=desk(-20.7,-10.3,2.2,'Itung',2,['cad','sheet']); /* v19: Itung (Desig
 HOME.Flow=desk(-16.3,-10.3,2.2,'Flow',2,['cad','code']);
 HOME.Tridi=desk(-20.7,-6.6,2.2,'Tridi',2,['cad','cad']);
 HOME.Pensi=desk(-16.3,-6.6,2.2,'Pensi',2,['slides','doc']);
+HOME.Cabar=desk(-13.3,-10.3,2.0,'Cabar',2,['sheet','doc']); /* v31: Cabar · Purchasing, kolom timur di bawah jendela */
 rug(-22.6,-12.2,-14.4,-5.3,'#cfdaea');
 var wbT=canvasTex(512,200,function(cx,w,h){cx.fillStyle='#fdfdfd';cx.fillRect(0,0,w,h);cx.strokeStyle='#3f7be0';cx.lineWidth=3;cx.beginPath();cx.moveTo(30,150);cx.lineTo(110,70);cx.lineTo(190,120);cx.lineTo(270,50);cx.lineTo(420,100);cx.stroke();
  cx.strokeStyle='#d6457f';cx.strokeRect(300,120,120,55);cx.fillStyle='#555';cx.font='700 22px Inter,sans-serif';cx.fillText('Gambar teknik · STP',24,34);cx.fillStyle='#e0a43a';cx.beginPath();cx.arc(80,150,10,0,7);cx.fill()});
@@ -2164,7 +2166,7 @@ var LOUNGE={ENGINEER:[],ADMIN:[],BOSS:[],INVESTMENT:[],LIBRARY:[],IT:[],PRINT:[]
  Object.keys(EX).forEach(function(r){EX[r].forEach(function(c){var f=SPOTS[r].filter(function(q){return Math.abs(q.x-c[0])<0.02&&Math.abs(q.z-c[1])<0.02})[0];if(f){f.lounge=r;LOUNGE[r].push(f)}})});
  LS.forEach(function(q){var q2=sp(q[1],q[2],q[3],'sit',F);q2.lounge=q[0];SPOTS[q[0]].push(q2);LOUNGE[q[0]].push(q2)})})();
 Object.keys(HOME).forEach(function(id){var h=HOME[id],hy=h.yaw||0;h.spot=sp(h.x,h.z,hy,h.pose||'desk');h.spot.home=id;if(!h.pose)chair(h.x,h.z,hy,id==='Jon'?'#2a2530':id==='Iteng'?'#4c1d95':'#3b3f4c',id==='Jon')});
-var HOMEROOM={Prop:'ADMIN',Itung:'ENGINEER',Iteng:'IT',Flow:'ENGINEER',Tridi:'ENGINEER',Pensi:'ENGINEER',Surja:'ADMIN',Puro:'ADMIN',Invo:'ADMIN',Jon:'BOSS',Anna:'INVESTMENT',Cio:'INVESTMENT',Arsip:'LIBRARY',Koret:'PRINT',Kobri:'PRINT'};
+var HOMEROOM={Prop:'ADMIN',Itung:'ENGINEER',Iteng:'IT',Flow:'ENGINEER',Tridi:'ENGINEER',Pensi:'ENGINEER',Cabar:'ENGINEER',Surja:'ADMIN',Puro:'ADMIN',Invo:'ADMIN',Jon:'BOSS',Anna:'INVESTMENT',Cio:'INVESTMENT',Arsip:'LIBRARY',Koret:'PRINT',Kobri:'PRINT'};
 function apOf(s){if(s.ap)return s.ap;var fx=Math.sin(s.yaw),fz=Math.cos(s.yaw),rx=fz,rz=-fx,c;
  if(s.pose==='stand'||s.pose==='counter')c=[[0,0]];
  else if(s.apMode==='front')c=[[fx*0.85,fz*0.85]];
@@ -2774,6 +2776,7 @@ var SMALL={
  Prop:['Template proposal makin rapi ya','Klien suka yang ringkas dan jelas','Habis ini lanjut rapikan format','Ngopi dulu biar idenya lancar'],
  Flow:['Diagram alur enak dibikin sambil ngopi','Panah di diagram harus lurus 😄','Lagi kepikiran ikon baru buat flow','Warna diagram jangan terlalu ramai'],
  Tridi:['Render tadi lumayan mulus','Pencahayaan 3D itu seni sendiri','Pengen coba material baru','Kamera sudut atas paling enak dilihat'],
+ Cabar:['Harga semen naik lagi, cek ulang ya','Bandingkan minimal tiga supplier dulu','Lagi hitung ulang HPP pompa dan blower','Kurs berubah, penawaran perlu dicek lagi'],
  Pensi:['Slide yang bagus itu yang lega','Lagi cari palet warna buat deck','Font yang ini enak dibaca ya','Kurangi teks, perbanyak visual 😄'],
  Surja:['Semoga jalanan lancar hari ini','Alamat kirim harus jelas, wajib','Istirahat dulu sebelum lanjut','Kopinya pas nih'],
  Puro:['Cek ulang spesifikasi itu kebiasaan baik','Supplier langganan biasanya cepat balas','Kopinya enak hari ini','Rapi dari awal, aman sampai akhir'],
