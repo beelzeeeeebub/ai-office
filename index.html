@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <link rel="icon" href="data:,">
 <title>AI Office · Arsco × Investment</title>
-<!-- v31: member baru Cabar · Purchasing (Ruang Engineer) · v30: tombol ⏸ Pending + kolom Pending (umur pending) · v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
+<!-- v32: tombol 🚫 Cancel (semua bot) + kartu Cancel di panel · v31: member baru Cabar · Purchasing (Ruang Engineer) · v30: tombol ⏸ Pending + kolom Pending (umur pending) · v29: galeri/lightbox carousel + lampiran gambar inline (chat, review, arsip) -->
 <style>
 :root{--glass:rgba(22,26,40,.78);--line:rgba(255,255,255,.10);--txt:#eef1f8;--mut:#9aa3b8;
 --idle:#9aa0a6;--work:#22c55e;--wait:#f2a900;--hand:#9b51e0;--done:#27ae60;--pw:350px}
@@ -146,6 +146,18 @@ a.linkbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 13px;border
 .btn.revb{background:linear-gradient(135deg,#ea580c,#fb923c);border-color:rgba(253,186,116,.5)}
 .btn.pendb{background:linear-gradient(135deg,#6d28d9,#8b5cf6);border-color:rgba(196,181,253,.5)}
 .pendage{color:#c4b5fd;font-weight:700}
+.btn.cancb{background:linear-gradient(135deg,#9f1239,#e11d48);border-color:rgba(253,164,175,.5)}
+.btn.cancb2{background:linear-gradient(135deg,#be123c,#f43f5e);border-color:rgba(253,164,175,.6)}
+.btn.cancno{background:rgba(255,255,255,.08);border-color:var(--line)}
+.cfbox{display:none;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(244,63,94,.1);border:1px solid rgba(251,113,133,.45)}
+.cfbox.on{display:flex}
+.cfbox b{color:#fda4af}
+.cfbox .cfrow{display:flex;gap:8px}.cfbox .cfrow .btn{flex:1}
+.note.canc{background:rgba(244,63,94,.1);border:1px solid rgba(251,113,133,.45);color:var(--txt)}
+.cancage{color:#fda4af;font-weight:700}
+#cancN{background:rgba(244,63,94,.25);color:#fecdd3}
+.item.cx .t{text-decoration:line-through;text-decoration-color:rgba(251,113,133,.6);opacity:.75}
+.item.cx .mini{filter:grayscale(.7);opacity:.7}
 .note.pend{background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.4);color:var(--txt)}
 #pendN{background:rgba(139,92,246,.28);color:#ddd6fe}
 .kov{position:fixed;inset:0;z-index:80;background:rgba(5,8,16,.6);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:16px}
@@ -318,6 +330,8 @@ body.chaton .toast{left:404px}body.chaton .hint{display:none}
     <div class="note">Khusus kerjaan daily / ad-hoc. Klik tugas → lihat hasil → <b>✓ Approve</b> atau <b>↻ Revisi</b> langsung di sini.</div></div>
   <div class="card" data-card="pending"><h3>⏸ Pending <span class="n" id="pendN">0</span></h3><div id="pending"></div>
     <div class="note">Hasil yang sudah selesai tapi belum kamu putuskan. Bot-nya sudah bebas dikasih tugas baru. Klik tugas → <b>✓ Approve</b> atau <b>↻ Revisi</b> kapan saja.</div></div>
+  <div class="card" data-card="cancel"><h3>🚫 Cancel <span class="n" id="cancN">0</span></h3><div id="cancel"></div>
+    <div class="note">Tugas yang kamu batalkan. Bot-nya sudah dikabari dan berhenti. Tidak bisa di-approve / direvisi lagi; kalau tetap perlu, minta bot membuat tugas baru lewat chat.</div></div>
   <div class="card" data-card="weekly"><h3>📊 Weekly Report <span class="n" id="wkN">0</span></h3><div id="weekly"></div>
     <div class="note">Report mingguan (mis. Anna &amp; Cio) otomatis masuk ke ruang <b>Weekly Report</b>. Klik untuk lihat chart &amp; <b>✓ Approve</b> / <b>↻ Revisi</b>.</div></div>
   <div class="card" data-card="tasks"><h3>Tugas <span class="n" id="taskN">0</span></h3><div id="tasks"></div></div>
@@ -382,7 +396,7 @@ var META={
 var PAL=["#5c6bc0","#26a69a","#ef6c00","#8d6e63","#ec407a","#7cb342","#29b6f6"];
 function hash(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
 function meta(id){return META[id]||{c:PAL[hash(id)%PAL.length],hair:"#3a2a1c",sk:"#e8b896",hs:"short",acc:"",peran:"—",unknown:true}}
-var STC={"Idle":"var(--idle)","Bekerja":"var(--work)","Menunggu approve":"var(--wait)","Serah-terima":"var(--hand)","Selesai":"var(--done)","Revisi":"#fb923c","Pending":"#a78bfa"};
+var STC={"Idle":"var(--idle)","Bekerja":"var(--work)","Menunggu approve":"var(--wait)","Serah-terima":"var(--hand)","Selesai":"var(--done)","Revisi":"#fb923c","Pending":"#a78bfa","Cancel":"#fb7185"};
 var state=null,filter="Semua",lastActKey=null,first=true,listeners=[];
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -407,6 +421,10 @@ function hoursSince(str){var m=String(str||'').match(/^(\d{4})-(\d{2})-(\d{2})[ 
  var ts=Date.UTC(+m[1],+m[2]-1,+m[3],+m[4]-7,+m[5]),now=Date.now();if(state&&state.serverTime){var n=String(state.serverTime).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);if(n)now=Date.UTC(+n[1],+n[2]-1,+n[3],+n[4]-7,+n[5])}
  return Math.max(0,(now-ts)/3600e3)}
 function pendingAge(t){var h=hoursSince(pendingSince(t));return h<1?'pending <1 jam':h<24?'pending '+Math.floor(h)+' jam':'pending '+Math.floor(h/24)+' hari'}
+/* v32: Cancel. Waktu di tahap ("Cancel sejak yyyy-MM-dd HH:mm · dibatalkan Kris · alasan: …"); cadangan: diperbarui. */
+function cancelSince(t){var m=String(t&&t.tahap||'').match(/sejak\s+(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2})/);return m?m[1]:String(t&&t.diperbarui||'')}
+function cancelReason(t){var m=String(t&&t.tahap||'').match(/alasan:\s*([^·]*)/);return m?m[1].trim():''}
+function cancelAge(t){var h=hoursSince(cancelSince(t));return h<1?'cancel <1 jam lalu':h<24?'cancel '+Math.floor(h)+' jam lalu':'cancel '+Math.floor(h/24)+' hari lalu'}
 function isWeeklyReport(t){
  if(!t)return false;
  var s=[t.tipe_hasil,t.judul,t.alur,t.tahap].join(" ");
@@ -492,6 +510,7 @@ var API={
   if(fn==='approveTask')return apiPostJson({action:'approve',task_id:args[0]},ok,fail);
   if(fn==='reviseTask')return apiPostJson({action:'revise',task_id:args[0],note:args[1]},ok,fail);
   if(fn==='pendingTask')return apiPostJson({action:'pending',task_id:args[0]},ok,fail);
+  if(fn==='cancelTask')return apiPostJson({action:'cancel',task_id:args[0],reason:args[1]||''},ok,fail);
   if(fn==='logObrolan')return apiPostJson({action:'obrolan',dari:args[0],ke:args[1],task_id:args[2],ringkas:args[3],isi:args[4]},ok,fail);
   fail(new Error('aksi tidak dikenal: '+fn));
  }
@@ -516,12 +535,15 @@ function renderSide(){
  var pend=state.tasks.filter(function(t){return t.status==="Pending"}).sort(function(a,b){return String(pendingSince(a)).localeCompare(String(pendingSince(b)))});
  $('pendN').textContent=pend.length;
  $('pending').innerHTML=pend.length?pend.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="flex:1;min-width:0"><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(t.alur)+' · <span class="pendage">'+esc(pendingAge(t))+'</span></div>'+thumbStrip(t)+'</div></div>'}).join(''):'<div class="empty">Tidak ada tugas pending.</div>';
+ var canc=state.tasks.filter(function(t){return t.status==="Cancel"}).sort(function(a,b){return String(cancelSince(b)).localeCompare(String(cancelSince(a)))});
+ $('cancN').textContent=canc.length;
+ $('cancel').innerHTML=canc.length?canc.slice(0,20).map(function(t){var rs=cancelReason(t);return '<div class="item cx" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="flex:1;min-width:0"><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(t.task_id)+' · <span class="cancage">'+esc(fmtTime(cancelSince(t)))+' WIB</span>'+(rs?' · '+esc(rs):'')+'</div></div></div>'}).join('')+(canc.length>20?'<div class="empty">+'+(canc.length-20)+' tugas cancel lebih lama (lihat di daftar Tugas)</div>':''):'<div class="empty">Tidak ada tugas cancel.</div>';
  $('wkN').textContent=wk.length;
  $('weekly').innerHTML=wk.length?wk.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div><div class="t">'+esc(t.judul)+'</div><div class="m">'+esc(t.agent)+' · '+esc(fmtTime(t.diperbarui))+'</div></div></div>'}).join(''):'<div class="empty">Belum ada weekly report yang menunggu approve.</div>';
- var order={"Menunggu approve":0,"Pending":1,"Revisi":1,"Bekerja":1,"Serah-terima":2,"Selesai":3};
+ var order={"Menunggu approve":0,"Pending":1,"Revisi":1,"Bekerja":1,"Serah-terima":2,"Selesai":3,"Cancel":4};
  var ts=state.tasks.filter(function(t){return filter==="Semua"||divOf(t.agent)===filter}).slice().sort(function(a,b){var oa=a.status in order?order[a.status]:9,ob=b.status in order?order[b.status]:9;return (oa-ob)||String(b.diperbarui).localeCompare(String(a.diperbarui))});
  $('taskN').textContent=ts.length;
- $('tasks').innerHTML=ts.length?ts.map(function(t){return '<div class="item" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="min-width:0"><div class="t">'+esc(t.judul)+pill(t.status)+'</div><div class="m">'+esc(t.tahap)+'</div></div></div>'}).join(''):'<div class="empty">Belum ada tugas.</div>';
+ $('tasks').innerHTML=ts.length?ts.map(function(t){return '<div class="item'+(t.status==='Cancel'?' cx':'')+'" data-t="'+esc(t.task_id)+'">'+mini(t.agent,t.status)+'<div style="min-width:0"><div class="t">'+esc(t.judul)+pill(t.status)+'</div><div class="m">'+esc(t.tahap)+'</div></div></div>'}).join(''):'<div class="empty">Belum ada tugas.</div>';
  var acts=(state.activity||[]).map(function(x,i){x._i=i;return x}).filter(function(x){return filter==="Semua"||divOf(x.agent)===filter}).sort(function(a,b){return String(b.waktu).localeCompare(String(a.waktu))||(b._i-a._i)}).slice(0,60);
  $('feed').innerHTML=acts.length?acts.map(function(x){return '<div class="item" data-a="'+esc(x.agent)+'">'+mini(x.agent)+'<div style="flex:1;min-width:0"><div class="m" style="color:var(--txt);font-size:12.5px"><b>'+esc(x.agent)+'</b> '+esc(aksiTxt(x))+'</div><div class="time">'+esc(fmtTime(x.waktu))+' WIB</div></div></div>'}).join(''):'<div class="empty">Belum ada aktivitas.</div>';
  var tk=talks().filter(function(x){return filter==="Semua"||divOf(x.dari)===filter||divOf(x.ke)===filter}).slice(-40).reverse();
@@ -684,12 +706,13 @@ var curTask=null;
 function openTask(tid){
  var t=state.tasks.filter(function(x){return x.task_id===tid})[0];if(!t)return;curTask=t.task_id;
  if(t.status==="Selesai"&&hasResult(t))markSeen(t);
- var canAct=!state.demoMode&&t.status!=="Selesai";
+ var canAct=!state.demoMode&&t.status!=="Selesai"&&t.status!=="Cancel";
  var isWk=isWeeklyReport(t);
  var head=mini(t.agent,t.status).replace('class="mini"','class="mini big"')+'<div style="min-width:0"><h2>'+esc(t.judul)+(isWk?'<span class="wkbadge">📊 Weekly Report</span>':'')+'</h2><div style="color:var(--mut);font-size:12.5px">'+esc(t.task_id)+' · Alur '+esc(t.alur)+'</div></div>';
  var body='<div class="grid2">'+kv('Dikerjakan',' <span data-ag="'+esc(t.agent)+'" style="cursor:pointer;text-decoration:underline">'+esc(t.agent)+'</span>')+kv('Status',pill(t.status).replace('margin-left:4px',''))+kv('Tahap',esc(t.tahap||'—'))+kv('Dibuat / diperbarui',esc(fmtTime(t.dibuat))+' → '+esc(fmtTime(t.diperbarui))+' WIB')+'</div>';
  if(t.status==="Menunggu approve")body+='<div class="note" style="margin-bottom:12px">Menunggu approve Kris. '+(canAct?'Tombol <b>✓ Approve</b> / <b>↻ Revisi</b> ada di bawah hasil.':'Approve lewat chat ke Jon atau ke '+esc(t.agent)+'.')+'</div>';
  if(t.status==="Pending")body+='<div class="note pend" style="margin-bottom:12px">⏸ <b>'+esc(pendingAge(t))+'</b> · sejak '+esc(fmtTime(pendingSince(t)))+' WIB. Hasil ini sudah selesai dan tersimpan; '+esc(t.agent||'bot')+' sudah bebas dikasih tugas baru. '+(canAct?'Putuskan kapan saja lewat <b>✓ Approve</b> atau <b>↻ Revisi</b> di bawah hasil.':'Approve lewat chat ke Jon atau ke '+esc(t.agent)+'.')+'</div>';
+ if(t.status==="Cancel"){var crs=cancelReason(t);body+='<div class="note canc" style="margin-bottom:12px">🚫 <b>Dibatalkan</b> · '+esc(cancelAge(t))+' · sejak '+esc(fmtTime(cancelSince(t)))+' WIB.'+(crs?'<br><b>Alasan:</b> '+esc(crs):'')+'<br>'+esc(t.agent||'Bot')+' sudah dikabari dan berhenti mengerjakan tugas ini. Tugas ini tidak bisa di-approve / direvisi lagi.</div>'}
  if(t.status==="Revisi"){var wo=wakeOn(t.agent),wk=WAKE[t.task_id],ws=wk?wk.status:(wo===true?'ok':wo===false?'none':'');
   var destLbl=isWk?'ruang Weekly Report':'Review';
   body+='<div class="note rev" style="margin-bottom:12px"><b>↻ Revisi diproses '+esc(t.agent||'bot')+'.</b> '+(ws==='ok'?'⚡ '+esc(t.agent)+' sudah dibangunkan otomatis, hasil revisi akan kembali ke '+destLbl+'.':ws==='none'||ws==='fail'?'⚠ '+esc(t.agent)+' belum tersambung otomatis (webhook). Chat '+esc(t.agent)+' atau Jon supaya langsung dikerjakan.':'Hasil revisi akan kembali ke '+destLbl+'.')
@@ -712,7 +735,11 @@ function openTask(tid){
   +(t.status==='Menunggu approve'?'<button class="btn pendb" data-do="pending" title="Simpan dulu tanpa memutuskan. Bot langsung bebas dikasih tugas baru, tidak ada notifikasi ke bot.">⏸ Pending</button>':'')
   +'<textarea id="revNote" rows="3" placeholder="Tulis catatan revisi untuk '+esc(t.agent)+'… (misal: harga baris 2 dicek lagi, tambah grafik 1 bulan)"></textarea>'
   +'<button class="btn revb" data-do="revise">↻ Kirim revisi</button>'
-  +'<div class="m" style="margin-top:6px">Approve → '+esc(t.agent)+' santai lagi & file diarsipkan.'+(t.status==='Menunggu approve'?' Pending → disimpan di kolom Pending, '+esc(t.agent)+' bebas dikasih tugas baru (tanpa notifikasi ke bot).':'')+' Revisi → '+esc(t.agent)+' langsung balik ke mejanya untuk kerja lagi.'+(wakeOn(t.agent)===false?' <span style="color:#fb923c">('+esc(t.agent)+' belum tersambung otomatis — setelah kirim, chat '+esc(t.agent)+' juga.)</span>':wakeOn(t.agent)===true?' <span style="color:#34d399">⚡ otomatis</span>':'')+'</div></div>';
+  +'<button class="btn cancb" data-do="cancel" title="Batalkan tugas ini. '+esc(t.agent||'Bot')+' dikabari supaya berhenti.">🚫 Cancel tugas</button>'
+  +'<div class="cfbox" id="cancBox"><div><b>Cancel tugas ini?</b> '+esc(t.agent||'Bot')+' akan dikabari supaya berhenti mengerjakan, dan tugas pindah ke kartu Cancel. Tidak bisa dibatalkan lagi.</div>'
+  +'<textarea id="cancReason" rows="2" maxlength="200" placeholder="Alasan (opsional), misal: salah brief / tidak jadi"></textarea>'
+  +'<div class="cfrow"><button class="btn cancb2" data-do="cancelgo">Ya, cancel</button><button class="btn cancno" data-do="cancelno">Tidak jadi</button></div></div>'
+  +'<div class="m" style="margin-top:6px">Approve → '+esc(t.agent)+' santai lagi & file diarsipkan.'+(t.status==='Menunggu approve'?' Pending → disimpan di kolom Pending, '+esc(t.agent)+' bebas dikasih tugas baru (tanpa notifikasi ke bot).':'')+' Revisi → '+esc(t.agent)+' langsung balik ke mejanya untuk kerja lagi.'+' Cancel → tugas dibatalkan, '+esc(t.agent)+' dikabari supaya berhenti (final).'+(wakeOn(t.agent)===false?' <span style="color:#fb923c">('+esc(t.agent)+' belum tersambung otomatis — setelah kirim, chat '+esc(t.agent)+' juga.)</span>':wakeOn(t.agent)===true?' <span style="color:#34d399">⚡ otomatis</span>':'')+'</div></div>';
  openModal(head,body,gallery);
  emit('seen');
 }
@@ -771,6 +798,9 @@ function bindActions(){
  box.querySelectorAll('[data-do]').forEach(function(b){b.onclick=function(){
   if(b.getAttribute('data-do')==='approve')doApprove(tid);
   else if(b.getAttribute('data-do')==='pending')doPending(tid);
+  else if(b.getAttribute('data-do')==='cancel'){var cb=$('cancBox');cb.classList.add('on');b.style.display='none';var cr=$('cancReason');if(cr)cr.focus();try{cb.scrollIntoView({block:'nearest'})}catch(e){}}
+  else if(b.getAttribute('data-do')==='cancelno'){$('cancBox').classList.remove('on');var ob=box.querySelector('[data-do=cancel]');if(ob)ob.style.display=''}
+  else if(b.getAttribute('data-do')==='cancelgo')doCancel(tid,($('cancReason').value||'').trim());
   else{var n=($('revNote').value||'').trim();if(!n){toast('Tulis dulu catatan revisinya ya.','#fb923c');$('revNote').focus();return}doRevise(tid,n)}
  }});
 }
@@ -788,7 +818,7 @@ var WAKE={};/* task_id -> {status,agent,via} dari balasan server v12 */
 function runAct(fn,args,okMsg,color){
  actBusy++;var my=++actSeq;
  API.act(fn,args,function(r,j){actBusy--;var w=j&&j.wake;
-  if(w&&w.agent){WAKE[args[0]]=w;if(w.status!=='ok'&&fn==='reviseTask'){toast(esc(r||okMsg),'#fb923c',12000)}else toast(esc(r||okMsg),color,6000)}
+  if(w&&w.agent){WAKE[args[0]]=w;if(w.status!=='ok'&&(fn==='reviseTask'||fn==='cancelTask')){toast(esc(r||okMsg),'#fb923c',12000)}else toast(esc(r||okMsg),color,6000)}
   else toast(esc(r||okMsg),color);
   actSeq++;poll();burst()},function(e){actBusy--;actSeq++;toast('⚠ Gagal: '+esc(e&&e.message||e)+' — perubahan dikembalikan.','#f87171',10000);poll()});
 }
@@ -815,6 +845,16 @@ function doPending(tid){
  optimistic(tid,{status:'Pending',tahap:'Pending sejak '+nowStr()+' · ditunda Kris',diperbarui:nowStr(),jon_todo:''},a&&!other&&(!a.tugas_aktif||a.tugas_aktif.indexOf(tid)>=0||a.status==='Menunggu approve'||a.status==='Idle')?{status:'Idle',ruangan_sekarang:'CAFE',tugas_aktif:''}:null);
  toast('⏸ <b>'+esc(tid)+'</b> dipindah ke Pending'+(t.agent?', '+esc(t.agent)+' bebas dikasih tugas baru':'')+'…','#a78bfa');
  runAct('pendingTask',[tid],'Pending tersimpan','#a78bfa');
+}
+function doCancel(tid,reason){
+ if(!(window.PREVIEW)&&!getKey())return ensureKey(function(){doCancel(tid,reason)});
+ var t=localTask(tid);if(!t||t.status==='Selesai'||t.status==='Cancel')return;var a=agentById(t.agent);
+ reason=String(reason||'').replace(/[\r\n\t]+/g,' ').replace(/\s*[·|]\s*/g,' - ').replace(/\s+/g,' ').trim().slice(0,200);
+ var other=state.tasks.some(function(x){return x.agent===t.agent&&x.task_id!==tid&&(x.status==='Menunggu approve'||x.status==='Bekerja'||x.status==='Revisi')});
+ closeModal();
+ optimistic(tid,{status:'Cancel',tahap:'Cancel sejak '+nowStr()+' · dibatalkan Kris'+(reason?' · alasan: '+reason:''),diperbarui:nowStr(),jon_todo:''},a&&!other&&(!a.tugas_aktif||a.tugas_aktif.indexOf(tid)>=0||a.status==='Menunggu approve'||a.status==='Idle')?{status:'Idle',ruangan_sekarang:'CAFE',tugas_aktif:''}:null);
+ toast('🚫 <b>'+esc(tid)+'</b> di-cancel'+(t.agent?', '+esc(t.agent)+' dikabari untuk berhenti':'')+'…','#fb7185');
+ runAct('cancelTask',[tid,reason],'Cancel tersimpan','#fb7185');
 }
 function doRevise(tid,note){
  if(!(window.PREVIEW)&&!getKey())return ensureKey(function(){doRevise(tid,note)});
@@ -1242,7 +1282,7 @@ var arsCat='Semua';try{arsCat=localStorage.getItem('aio_arscat')||'Semua'}catch(
 function arsAllowed(t){if(!t||!t.agent||ARS_EXCL[t.agent])return false;var a=agentById(t.agent);
  if(a&&(a.divisi==='Investment'||String(a.ruangan_kerja||'').toUpperCase()==='INVESTMENT'))return false;
  if(String(t.ruangan||t.room||'').toUpperCase()==='INVESTMENT')return false;return true}
-function arsList(){return (state.tasks||[]).filter(function(t){return arsAllowed(t)&&isApproved(t)&&t.status!=='Revisi'&&t.status!=='Bekerja'&&t.status!=='Menunggu approve'})
+function arsList(){return (state.tasks||[]).filter(function(t){return arsAllowed(t)&&isApproved(t)&&t.status!=='Cancel'&&t.status!=='Revisi'&&t.status!=='Bekerja'&&t.status!=='Menunggu approve'})
  .slice().sort(function(a,b){return String(b.diperbarui||'').localeCompare(String(a.diperbarui||''))||String(b.task_id).localeCompare(String(a.task_id))})}
 function renderArsip(){var all=arsList(),q=String($('arsQ').value||'').trim().toLowerCase(),cnt={Semua:all.length};
  all.forEach(function(t){cnt[t.agent]=(cnt[t.agent]||0)+1});
@@ -1261,12 +1301,12 @@ $('arsQ').addEventListener('input',function(){if(state)renderArsip()});
 /* kartu panel bisa diciutkan (diingat per kartu) */
 (function(){var MIN={};try{MIN=JSON.parse(localStorage.getItem('aio_cards')||'{}')||{}}catch(e){}
  document.querySelectorAll('#panel .card[data-card]').forEach(function(c){var id=c.getAttribute('data-card'),h=c.querySelector('h3');if(!h)return;h.classList.add('ct');h.title='Klik untuk ciutkan / buka';
-  if(MIN[id])c.classList.add('min');
+  if(MIN[id]||(id==='cancel'&&MIN[id]===undefined))c.classList.add('min');
   h.addEventListener('click',function(e){if(e.target.closest('select,input,button'))return;c.classList.toggle('min');MIN[id]=c.classList.contains('min');try{localStorage.setItem('aio_cards',JSON.stringify(MIN))}catch(x){}})})})();
 listeners.push(function(ev){if(ev==='state')renderArsip()});
 poll();var lastPoll=Date.now();setInterval(function(){var gap=document.hidden&&Date.now()>burstUntil?30000:5000;if(Date.now()-lastPoll>=gap-200){lastPoll=Date.now();poll()}},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden){lastPoll=Date.now();poll()}});
-return {meta:meta,roomName:roomName,doneTaskFor:doneTaskFor,isWeeklyReport:isWeeklyReport,openTask:openTask,openAgent:openAgent,openThreadRow:openThreadRow,takeTalks:takeTalks,driveId:driveId,imgSrc:imgSrc,taskImages:taskImages,pendingAge:pendingAge,pendingSince:pendingSince,on:function(f){listeners.push(f);if(state)f('state',state)},get state(){return state},esc:esc,toast:toast};
+return {meta:meta,roomName:roomName,doneTaskFor:doneTaskFor,isWeeklyReport:isWeeklyReport,openTask:openTask,openAgent:openAgent,openThreadRow:openThreadRow,takeTalks:takeTalks,driveId:driveId,imgSrc:imgSrc,taskImages:taskImages,pendingAge:pendingAge,pendingSince:pendingSince,cancelSince:cancelSince,cancelReason:cancelReason,cancelAge:cancelAge,on:function(f){listeners.push(f);if(state)f('state',state)},get state(){return state},esc:esc,toast:toast};
 })();
 </script>
 <script>
@@ -1636,7 +1676,7 @@ rug(2.0,-13.0,8.0,-8.1,'#bcaee6');
  HOME.Jon={x:x,z:z-d/2-0.2}})();
 function drawKanban(cx,w,h,st){cx.fillStyle='#fbfbfd';cx.fillRect(0,0,w,h);var cols=['To Do','Proses','Review','Selesai'],cw=w/4;
  var by={0:[],1:[],2:[],3:[]},map={'Bekerja':1,'Revisi':1,'Serah-terima':1,'Menunggu approve':2,'Pending':2,'Selesai':3};
- if(st&&st.tasks)st.tasks.forEach(function(t){by[map[t.status]!=null?map[t.status]:0].push(t)});
+ if(st&&st.tasks)st.tasks.forEach(function(t){if(t.status==='Cancel')return;by[map[t.status]!=null?map[t.status]:0].push(t)});
  cols.forEach(function(n,i){cx.textAlign='center';cx.textBaseline='middle';cx.font='800 22px Inter,sans-serif';cx.fillStyle='#333';cx.fillText(n,i*cw+cw/2,24);if(i){cx.fillStyle='#ddd';cx.fillRect(i*cw,6,2,h-12)}
   by[i].slice(-5).forEach(function(t,j){cx.fillStyle=AIO.meta(t.agent).c;rr(cx,i*cw+8,48+j*48,cw-16,40,7);cx.fill();cx.fillStyle='#fff';cx.font='700 15px Inter,sans-serif';cx.textAlign='left';cx.fillText(String(t.agent+' · '+(t.judul||'')).slice(0,17),i*cw+16,68+j*48)})})}
 var kanT=canvasTex(640,300,function(cx,w,h){drawKanban(cx,w,h,null)});
